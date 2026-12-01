@@ -52,7 +52,7 @@ export function HomeValues() {
           </p>
           <h2
             id="home-values-title"
-            className="home-section-title mt-4 text-center font-sans text-[clamp(2.5rem,5vw,4.25rem)] font-bold leading-[1.05] tracking-[-0.04em] text-[#f2f5f3]"
+            className="home-section-title mt-4 text-center font-sans text-[clamp(2.5rem,5vw,4.25rem)] font-bold leading-[1.2] tracking-[-0.04em] text-[#f2f5f3]"
           >
             Tâm nghề tại <span className="text-[#79b8a7]">ToTo</span>
           </h2>

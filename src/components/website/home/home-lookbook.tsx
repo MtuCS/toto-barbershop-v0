@@ -31,7 +31,7 @@ export async function HomeLookbook() {
           </p>
           <h2
             id="home-our-shop-title"
-            className="home-section-title mt-2 text-center font-sans text-[clamp(2.5rem,5vw,4.25rem)] font-bold leading-[1.05] tracking-[-0.04em] text-[#f2f5f3]"
+            className="home-section-title mt-2 text-center font-sans text-[clamp(2.5rem,5vw,4.25rem)] font-bold leading-[1.2] tracking-[-0.04em] text-[#f2f5f3]"
           >
             Không gian tiệm
           </h2>

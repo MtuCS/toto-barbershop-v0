@@ -5,7 +5,7 @@ export function ShopGroomingGuide() {
     <section className="border-t border-black/10 bg-[#f5f9f7] py-16 text-[#101715] md:py-24" aria-labelledby="grooming-guide-title">
       <article className="mx-auto max-w-[820px] px-5">
         <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-primary">TOTO Grooming guide</p>
-        <h2 id="grooming-guide-title" className="mt-4 font-display text-4xl font-bold uppercase leading-[0.95] md:text-5xl">
+        <h2 id="grooming-guide-title" className="mt-4 font-display text-4xl font-bold uppercase leading-tight md:text-5xl">
           Sáp vuốt tóc nam là gì? Phân biệt Pomade, Clay, Wax, Paste và Fiber
         </h2>
         <div className="mt-6 border-t-2 border-[#101715] pt-6 text-[15px] leading-7 text-neutral-700">

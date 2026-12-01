@@ -52,10 +52,14 @@ export default function TrainingPage() {
                 </span>
               </div>
 
-              <h1 className="font-sans text-3xl sm:text-4xl lg:text-5xl xl:text-[3.25rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.08] text-balance">
-                <span className="inline-block">CẮT CÓ NGHỀ -</span>{" "}
-                <span className="inline-block">LÀM CÓ GU -</span>{" "}
-                <span className="inline-block">ĐỨNG GHẾ CÓ CHẤT.</span>
+              <h1 className="font-sans text-3xl sm:text-4xl lg:text-5xl xl:text-[3.25rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.28] sm:leading-[1.25] text-balance">
+                <span className="block sm:inline-block">
+                  CẮT CÓ NGHỀ<span className="hidden sm:inline"> -</span>
+                </span>{" "}
+                <span className="block sm:inline-block">
+                  LÀM CÓ GU<span className="hidden sm:inline"> -</span>
+                </span>{" "}
+                <span className="block sm:inline-block">ĐỨNG GHẾ CÓ CHẤT.</span>
               </h1>
 
               <p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-white/70 font-sans text-balance">
@@ -115,11 +119,16 @@ export default function TrainingPage() {
                 Triết Lý Đào Tạo
               </span>
             </div>
-            <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.15] text-balance">
-              <span className="whitespace-nowrap">3 THẬT:</span>{" "}
-              <span className="whitespace-nowrap">HỌC THẬT</span> -{" "}
-              <span className="whitespace-nowrap">TÓC THẬT</span> -{" "}
-              <span className="whitespace-nowrap">CHẤT THẬT.</span>
+            <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.25] text-center">
+              <span className="hidden sm:inline whitespace-nowrap">
+                3 THẬT:{" "}
+              </span>
+              <span className="block sm:inline whitespace-nowrap">
+                HỌC THẬT<span className="hidden sm:inline"> -</span>
+              </span>{" "}
+              <span className="block sm:inline whitespace-nowrap">
+                TÓC THẬT - CHẤT THẬT.
+              </span>
             </h2>
             <p className="mt-5 max-w-3xl mx-auto text-sm sm:text-base leading-relaxed text-white/65 font-sans text-balance">
               Tại ToTo, mọi thứ đều đi từ thực tế để rèn luyện nên những “tay
@@ -152,7 +161,7 @@ export default function TrainingPage() {
                   Giải Đáp Thực Tế
                 </span>
               </div>
-              <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.15] text-balance">
+              <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.25] text-balance">
                 <span className="inline-block">MẤY ĐIỀU ANH EM</span>{" "}
                 <span className="inline-block">HAY THẮC MẮC</span>
               </h2>
@@ -199,7 +208,7 @@ export default function TrainingPage() {
                       </span>
                     </div>
 
-                    <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.15] text-balance">
+                    <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.25] text-balance">
                       <span className="inline-block">BẮT ĐẦU HÀNH TRÌNH</span>{" "}
                       <span className="inline-block">CẦM KÉO CÙNG TOTO</span>
                     </h2>
