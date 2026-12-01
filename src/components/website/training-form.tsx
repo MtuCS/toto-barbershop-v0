@@ -41,7 +41,7 @@ export function TrainingForm() {
         try {
           const cleanPhone = phone.replace(/\s+/g, "")
           const res = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/messages`,
+            `${process.env.NEXT_PUBLIC_API_URL || "/api"}/messages`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -76,14 +76,14 @@ export function TrainingForm() {
       <div className="grid gap-2 text-left">
         <label
           htmlFor="training-name"
-          className="text-sm font-medium text-[#e4ece9]"
+          className="text-sm font-medium text-[#f2f5f3] font-sans"
         >
           Họ tên
         </label>
         <div className="group/input relative">
           <User
             strokeWidth={1.5}
-            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/45 transition-colors duration-300 group-focus-within/input:text-[#d4a84b]"
+            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/45 transition-colors duration-300 group-focus-within/input:text-[#79b8a7]"
           />
           <input
             id="training-name"
@@ -96,7 +96,7 @@ export function TrainingForm() {
             onChange={() => {
               if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }))
             }}
-            className="h-12 w-full rounded-xl border border-white/15 bg-[#081512]/90 pl-11 pr-4 text-sm font-medium text-[#f2f5f3] outline-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] placeholder:text-white/40 hover:border-white/30 focus:border-[#d4a84b] focus:ring-3 focus:ring-[#d4a84b]/20"
+            className="h-12 w-full rounded-xl border border-white/15 bg-[#07110f]/90 pl-11 pr-4 text-sm font-medium text-[#f2f5f3] outline-none transition-all duration-300 placeholder:text-white/40 hover:border-white/30 focus:border-[#79b8a7] focus:ring-3 focus:ring-[#79b8a7]/20"
           />
         </div>
         {errors.name && (
@@ -110,14 +110,14 @@ export function TrainingForm() {
       <div className="grid gap-2 text-left">
         <label
           htmlFor="training-phone"
-          className="text-sm font-medium text-[#e4ece9]"
+          className="text-sm font-medium text-[#f2f5f3] font-sans"
         >
           Số điện thoại
         </label>
         <div className="group/input relative">
           <Phone
             strokeWidth={1.5}
-            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/45 transition-colors duration-300 group-focus-within/input:text-[#d4a84b]"
+            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/45 transition-colors duration-300 group-focus-within/input:text-[#79b8a7]"
           />
           <input
             id="training-phone"
@@ -131,7 +131,7 @@ export function TrainingForm() {
             onChange={() => {
               if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }))
             }}
-            className="h-12 w-full rounded-xl border border-white/15 bg-[#081512]/90 pl-11 pr-4 font-mono text-sm font-medium text-[#f2f5f3] outline-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] placeholder:font-sans placeholder:text-white/40 hover:border-white/30 focus:border-[#d4a84b] focus:ring-3 focus:ring-[#d4a84b]/20"
+            className="h-12 w-full rounded-xl border border-white/15 bg-[#07110f]/90 pl-11 pr-4 font-mono text-sm font-medium text-[#f2f5f3] outline-none transition-all duration-300 placeholder:font-sans placeholder:text-white/40 hover:border-white/30 focus:border-[#79b8a7] focus:ring-3 focus:ring-[#79b8a7]/20"
           />
         </div>
         {errors.phone && (
@@ -141,13 +141,12 @@ export function TrainingForm() {
         )}
       </div>
 
-      {/* Nút [Gửi thông tin] — Kết thúc gọn gàng, không có thông tin thừa bên dưới */}
-      {/* Nút [Gửi thông tin] — Căn giữa text, icon neo bên phải */}
+      {/* Nút [Gửi thông tin] — Pill CTA đồng bộ Trang Dịch Vụ */}
       <div className="pt-2">
         <button
           type="submit"
           disabled={loading}
-          className="group relative flex h-13 w-full items-center justify-center rounded-xl bg-[#68a494] px-4 text-sm font-bold text-[#0b1916] shadow-[0_14px_32px_-8px_rgba(212,168,75,0.4)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[#e2b85c] hover:shadow-[0_18px_38px_-6px_rgba(212,168,75,0.55)] active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60 cursor-pointer sm:text-base"
+          className="group relative flex h-13 w-full cursor-pointer items-center justify-center rounded-full bg-[#79b8a7] px-6 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#07110f] transition-all duration-300 hover:bg-[#68a494] hover:shadow-[0_0_25px_rgba(121,184,167,0.35)] active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60"
         >
           <span className="flex items-center gap-2 whitespace-nowrap">
             {loading ? (
@@ -165,8 +164,8 @@ export function TrainingForm() {
             )}
           </span>
 
-          <span className="absolute right-2 flex size-9 items-center justify-center rounded-lg bg-[#0b1916]/15 text-current transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-            <ArrowUpRight strokeWidth={2} className="size-4" />
+          <span className="absolute right-2 flex size-9 items-center justify-center rounded-full bg-[#07110f]/15 text-[#07110f] transition-all duration-300 group-hover:rotate-45 group-hover:bg-[#07110f]/25">
+            <ArrowUpRight strokeWidth={2.5} className="size-4" />
           </span>
         </button>
       </div>

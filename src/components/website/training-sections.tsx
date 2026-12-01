@@ -14,6 +14,7 @@ import {
   Compass,
   Plus,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const PILLARS = [
   {
@@ -91,7 +92,7 @@ function PillarCard({
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  const spotlightBg = useMotionTemplate`radial-gradient(360px circle at ${mouseX}px ${mouseY}px, rgba(212, 168, 75, 0.15), transparent 72%)`;
+  const spotlightBg = useMotionTemplate`radial-gradient(350px circle at ${mouseX}px ${mouseY}px, rgba(121, 184, 167, 0.18), transparent 70%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
@@ -101,87 +102,92 @@ function PillarCard({
   };
 
   const Icon = pillar.icon;
-  // Dịch Card số 2 (index 1) và số 4 (index 3) xuống 32px (lg:mt-8) để phá vỡ sự cứng nhắc của hàng ngang
-  const isStaggeredDown = index % 2 === 1;
 
   return (
-    <div className={`h-full ${isStaggeredDown ? "lg:pt-8" : "lg:pb-8"}`}>
-      <motion.article
-        ref={cardRef}
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{
-          duration: 0.55,
-          delay: index * 0.08,
-          ease: [0.16, 1, 0.3, 1],
-        }}
-        onMouseMove={handleMouseMove}
-        className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-7 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-[#d4a84b]/60 hover:shadow-[0_28px_60px_-16px_rgba(0,0,0,0.75)] ${pillar.featured
-          ? "border-[#d4a84b]/45 bg-gradient-to-b from-[#17332c] via-[#10241f] to-[#0a1714] shadow-[0_24px_50px_-16px_rgba(0,0,0,0.65)]"
-          : "border-white/12 bg-gradient-to-b from-[#122722]/90 to-[#0a1815]/95"
-          }`}
-      >
-        {/* 1. Hiệu ứng nền card sáng nhẹ ở góc (Warm Bronze Corner Radial-Gradient) khi Hover */}
+    <motion.article
+      ref={cardRef}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{
+        duration: 0.55,
+        delay: index * 0.08,
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      onMouseMove={handleMouseMove}
+      className={cn(
+        "group relative flex h-full flex-col rounded-[2rem] p-1.5 transition-all duration-500",
+        pillar.featured
+          ? "border border-[#79b8a7]/45 bg-gradient-to-b from-[#79b8a7]/15 via-white/[0.02] to-transparent shadow-[0_0_35px_rgba(121,184,167,0.08)] hover:border-[#79b8a7]/75 hover:shadow-[0_25px_50px_rgba(121,184,167,0.18)]"
+          : "border border-white/10 bg-white/[0.02] hover:border-[#79b8a7]/40 hover:shadow-[0_25px_50px_rgba(0,0,0,0.6)]"
+      )}
+    >
+      {/* Interactive Cursor Spotlight */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-px rounded-[2rem] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{ background: spotlightBg }}
+      />
+
+      {/* Inner Concentric Core (Double-Bezel Architecture) */}
+      <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[calc(2rem-0.375rem)] bg-[#07110f]/95 p-6 backdrop-blur-md">
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 rounded-2xl bg-[radial-gradient(circle_at_100%_0%,rgba(212,168,75,0.24)_0%,rgba(212,168,75,0.07)_42%,transparent_70%)] transition-opacity duration-500 ${pillar.featured
-            ? "opacity-50 group-hover:opacity-100"
-            : "opacity-0 group-hover:opacity-100"
-            }`}
+          className={cn(
+            "pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_100%_0%,rgba(121,184,167,0.14)_0%,rgba(121,184,167,0.03)_45%,transparent_70%)] transition-opacity duration-500",
+            pillar.featured
+              ? "opacity-60 group-hover:opacity-100"
+              : "opacity-0 group-hover:opacity-100"
+          )}
         />
 
-        {/* 2. Interactive Cursor Spotlight */}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-          style={{ background: spotlightBg }}
-        />
-
-        {/* Top & Copy Section */}
         <div className="relative z-10">
-          <div className="mb-7 flex items-center justify-between gap-3">
+          <div className="mb-6 flex items-center justify-between gap-3">
             <div
-              className={`flex h-12 w-12 items-center justify-center rounded-xl border transition-all duration-300 group-hover:scale-105 group-hover:border-[#d4a84b]/75 group-hover:bg-[#d4a84b]/15 ${pillar.featured
-                ? "border-[#d4a84b]/55 bg-[#d4a84b]/12 text-[#f0c766] shadow-[0_0_24px_-4px_rgba(212,168,75,0.35)]"
-                : "border-[#d4a84b]/30 bg-[#0b1b17]/90 text-[#d4a84b] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                }`}
+              className={cn(
+                "flex size-11 items-center justify-center rounded-xl border transition-all duration-300 group-hover:scale-105 group-hover:border-[#79b8a7]/60 group-hover:bg-[#79b8a7]/20",
+                pillar.featured
+                  ? "border-[#79b8a7]/45 bg-[#79b8a7]/15 text-[#79b8a7]"
+                  : "border-[#2f7a68]/35 bg-[#2f7a68]/15 text-[#79b8a7]"
+              )}
             >
-              <Icon className="h-5 w-5" strokeWidth={1.25} />
+              <Icon className="size-5" strokeWidth={1.5} />
             </div>
 
-            <span className="font-agatho italic text-xs tracking-wide text-[#d4a84b]/80 transition-colors duration-300 group-hover:text-[#f3d27a]">
+            <span className="rounded-full border border-[#79b8a7]/30 bg-[#79b8a7]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#79b8a7]">
               {pillar.craftNote}
             </span>
           </div>
 
-          <h3 className="font-display text-base xl:text-[17px] font-bold uppercase leading-snug tracking-wide text-white transition-colors duration-300 group-hover:text-[#f3d27a] sm:whitespace-nowrap">
+          <h3 className="font-sans text-base md:text-lg font-extrabold uppercase tracking-tight text-[#f2f5f3] transition-colors group-hover:text-white">
             {pillar.title}
           </h3>
 
-          <p className="mt-3.5 text-sm leading-[1.75] text-[#c9d4d0] md:text-[15px]">
+          <p className="mt-3 text-xs sm:text-sm leading-relaxed text-white/65 font-sans">
             {pillar.description}
           </p>
         </div>
 
-        {/* 3. Thanh tiến trình mảnh (Solid Progress Line) sáng dần từ trái qua phải khi Hover */}
-        <div className="relative z-10 mt-8 pt-2">
+        {/* Bottom Progress Accent Line */}
+        <div className="relative z-10 mt-7 pt-2">
           <div className="relative h-[2px] w-full overflow-hidden rounded-full bg-white/10">
             <div
               aria-hidden="true"
-              className={`h-full w-full origin-left bg-gradient-to-r from-[#d4a84b] via-[#f5d77f] to-[#d4a84b] shadow-[0_0_12px_rgba(212,168,75,0.85)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 ${pillar.featured ? "scale-x-[0.35]" : "scale-x-[0.15]"
-                }`}
+              className={cn(
+                "h-full w-full origin-left bg-gradient-to-r from-[#2f7a68] via-[#79b8a7] to-[#b9e0d5] transition-transform duration-500 ease-out group-hover:scale-x-100",
+                pillar.featured ? "scale-x-[0.35]" : "scale-x-[0.15]"
+              )}
             />
           </div>
         </div>
-      </motion.article>
-    </div>
+      </div>
+    </motion.article>
   );
 }
 
 export function TrainingPillarsGrid() {
   return (
-    <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {PILLARS.map((pillar, index) => (
         <PillarCard key={pillar.title} pillar={pillar} index={index} />
       ))}
@@ -214,77 +220,77 @@ export function CareerRevealBlock() {
   return (
     <div
       ref={ref}
-      className={`grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14 transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-        }`}
+      className={cn(
+        "grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14 transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+      )}
     >
       {/* Left Narrative */}
       <div className="lg:col-span-6">
-        <h2 className="font-display text-2xl font-bold uppercase leading-[1.18] tracking-tight text-white sm:text-3xl lg:text-4xl sm:whitespace-nowrap">
-          Hợp gu, cùng nhà,{" "}
-          <span className="font-agatho italic font-bold normal-case tracking-normal text-[#79b8a7]">
-            đi đường dài.
+        <div className="mb-4">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#79b8a7]/30 bg-[#79b8a7]/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#79b8a7] backdrop-blur-md">
+            Lộ Trình &amp; Cơ Hội
           </span>
+        </div>
+
+        <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.15] text-balance">
+          <span className="inline-block">HỢP GU, CÙNG NHÀ,</span>{" "}
+          <span className="inline-block">ĐI ĐƯỜNG DÀI.</span>
         </h2>
 
         <div className="mt-5 flex items-center gap-3">
-          <span className="h-[2px] w-16 bg-gradient-to-r from-[#d4a84b] to-transparent" />
+          <span className="h-[2px] w-16 bg-gradient-to-r from-[#79b8a7] to-transparent" />
         </div>
 
-        <p className="mt-6 max-w-[60ch] text-base leading-[1.8] text-[#d6dfdc] sm:text-lg">
+        <p className="mt-5 max-w-[60ch] text-sm sm:text-base leading-relaxed text-white/70 font-sans">
           Học nghề suy cho cùng là để kiếm một cái nghề đàng hoàng và một chốn
           để dung thân. Những anh em nào vững tay kéo, tâm sáng và cùng chung
           nhịp sống với ToTo, cánh cửa đứng ghế chính thức luôn rộng mở.
         </p>
 
-        {/* Hairline-divided values (no nested cards) */}
-        <dl className="mt-9 grid grid-cols-1 gap-6 border-t border-white/10 pt-7 sm:grid-cols-3">
+        {/* Hairline-divided values */}
+        <dl className="mt-8 grid grid-cols-1 gap-6 border-t border-white/10 pt-7 sm:grid-cols-3">
           <div>
-            <dt className="font-agatho italic text-lg font-bold text-[#79b8a7]">
+            <dt className="font-sans text-sm sm:text-base font-bold uppercase tracking-tight text-[#79b8a7]">
               Vững tay kéo
             </dt>
-            <dd className="mt-1.5 text-sm leading-relaxed text-[#a8b6b1]">
+            <dd className="mt-1.5 text-xs sm:text-sm leading-relaxed text-white/65 font-sans">
               Làm chủ kỹ thuật cắt, cạo, tạo kiểu thực tế tại ghế.
             </dd>
           </div>
           <div className="sm:border-l sm:border-white/10 sm:pl-6">
-            <dt className="font-agatho italic text-lg font-bold text-[#79b8a7]">
+            <dt className="font-sans text-sm sm:text-base font-bold uppercase tracking-tight text-[#79b8a7]">
               Tâm sáng
             </dt>
-            <dd className="mt-1.5 text-sm leading-relaxed text-[#a8b6b1]">
+            <dd className="mt-1.5 text-xs sm:text-sm leading-relaxed text-white/65 font-sans">
               Chỉn chu, đàng hoàng và tử tế với từng vị khách.
             </dd>
           </div>
           <div className="sm:border-l sm:border-white/10 sm:pl-6">
-            <dt className="font-agatho italic text-lg font-bold text-[#79b8a7]">
+            <dt className="font-sans text-sm sm:text-base font-bold uppercase tracking-tight text-[#79b8a7]">
               Cùng nhịp sống
             </dt>
-            <dd className="mt-1.5 text-sm leading-relaxed text-[#a8b6b1]">
+            <dd className="mt-1.5 text-xs sm:text-sm leading-relaxed text-white/65 font-sans">
               Cơ hội đứng ghế chính thức, gắn bó lâu dài tại ToTo.
             </dd>
           </div>
         </dl>
       </div>
 
-      {/* Right Candid Photo with external caption */}
+      {/* Right Candid Photo (Double-Bezel Frame đồng bộ Services) */}
       <figure className="lg:col-span-6">
-        <div className="group relative overflow-hidden rounded-2xl border border-[#d4a84b]/25 bg-[#0d1f1b] shadow-[0_28px_60px_-20px_rgba(0,0,0,0.75)]">
-          <div className="relative aspect-[4/3] w-full overflow-hidden">
+        <div className="group relative rounded-[2rem] p-1.5 border border-white/10 bg-white/[0.02] shadow-[0_25px_60px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-all duration-500 hover:border-[#79b8a7]/40">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[calc(2rem-0.375rem)] border border-white/5 bg-black/60">
             <Image
               src="/images/ourshop-5.jpg"
               alt="Anh em thợ cạo và học viên ToTo Barbershop"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#091512]/55 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07110f]/60 via-transparent to-transparent" />
           </div>
         </div>
-        {/* <figcaption className="mt-3 flex items-center justify-between text-xs text-[#9cb0aa] sm:text-sm">
-          <span>Không gian làm nghề và gắn kết mỗi ngày tại 85 Đồng Đen</span>
-          <span className="font-agatho italic font-semibold text-[#d4a84b]">
-            ToTo Team
-          </span>
-        </figcaption> */}
       </figure>
     </div>
   );
@@ -331,29 +337,35 @@ export function TrainingFaqAccordion() {
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => toggleIndex(idx)}
-                  className="group flex w-full items-center justify-between gap-6 py-6 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4a84b]/60"
+                  className="group flex w-full cursor-pointer items-center justify-between gap-6 py-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#79b8a7]/60"
                 >
                   <span
-                    className={`text-base font-semibold leading-snug transition-colors sm:text-lg ${isOpen
-                      ? "text-[#f0c766]"
-                      : "text-white group-hover:text-[#f0c766]"
-                      }`}
+                    className={cn(
+                      "font-sans text-sm sm:text-base md:text-lg font-semibold leading-snug transition-colors",
+                      isOpen
+                        ? "text-[#79b8a7]"
+                        : "text-[#f2f5f3] group-hover:text-[#79b8a7]"
+                    )}
                   >
                     {faq.question}
                   </span>
 
-                  {/* Plus (+) rotates into Minus (-) */}
+                  {/* Plus (+) rotates into Minus (x) */}
                   <span
                     aria-hidden="true"
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${isOpen
-                      ? "border-[#d4a84b] bg-[#d4a84b] text-[#0d1f1b]"
-                      : "border-white/15 bg-white/[0.03] text-[#d4a84b] group-hover:border-[#d4a84b]/50"
-                      }`}
+                    className={cn(
+                      "flex size-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300",
+                      isOpen
+                        ? "border-[#79b8a7] bg-[#79b8a7] text-[#07110f]"
+                        : "border-white/15 bg-white/[0.03] text-[#79b8a7] group-hover:border-[#79b8a7]/50"
+                    )}
                   >
                     <Plus
-                      className={`h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen ? "rotate-45" : "rotate-0"
-                        }`}
-                      strokeWidth={1.75}
+                      className={cn(
+                        "size-4 transition-transform duration-300 ease-out",
+                        isOpen ? "rotate-45" : "rotate-0"
+                      )}
+                      strokeWidth={2}
                     />
                   </span>
                 </button>
@@ -363,14 +375,16 @@ export function TrainingFaqAccordion() {
                 id={panelId}
                 role="region"
                 aria-labelledby={buttonId}
-                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen
-                  ? "grid-rows-[1fr] opacity-100"
-                  : "grid-rows-[0fr] opacity-0"
-                  }`}
+                className={cn(
+                  "grid transition-[grid-template-rows,opacity] duration-300 ease-out",
+                  isOpen
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                )}
               >
                 <div className="overflow-hidden">
-                  <div className="pb-6 pr-12">
-                    <p className="max-w-[65ch] text-sm leading-[1.8] text-[#c9d4d0] sm:text-base">
+                  <div className="pb-5 pr-12">
+                    <p className="max-w-[65ch] text-sm leading-relaxed text-white/65 sm:text-base font-sans">
                       {faq.answer}
                     </p>
                   </div>
