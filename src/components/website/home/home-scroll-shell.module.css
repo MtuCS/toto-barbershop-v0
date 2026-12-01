@@ -20,7 +20,7 @@
 
 :global(html[data-home-scroll-snap="true"]) :global(.home-section-title) {
   font-size: var(--home-section-title-size);
-  line-height: 1.08;
+  line-height: 1.2;
 }
 
 :global(html[data-home-scroll-snap="true"]) :global(.home-section-description) {
@@ -30,7 +30,7 @@
 
 :global(html[data-home-scroll-snap="true"]) :global(.home-card-title) {
   font-size: var(--home-card-title-size);
-  line-height: 1.12;
+  line-height: 1.22;
 }
 
 :global(html[data-home-scroll-snap="true"]) :global(.home-card-body) {

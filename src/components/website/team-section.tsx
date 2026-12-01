@@ -43,7 +43,7 @@ export function TeamSection() {
             Tổ Đội ToTo · Những Bàn Tay Tận Tâm
           </span>
         </div>
-        <h2 className="mt-5 font-display text-4xl sm:text-5xl md:text-6xl font-bold uppercase tracking-tight leading-[1.1] text-[#f2f5f3]">
+        <h2 className="mt-5 font-display text-4xl sm:text-5xl md:text-6xl font-bold uppercase tracking-tight leading-tight text-[#f2f5f3]">
           Những Người Thợ Tận Tâm Tại ToTo
         </h2>
         <p className="mt-4 max-w-2xl mx-auto text-sm md:text-base leading-relaxed text-white/65">

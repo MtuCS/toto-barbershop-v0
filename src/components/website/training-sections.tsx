@@ -159,7 +159,7 @@ function PillarCard({
             </span>
           </div>
 
-          <h3 className="font-sans text-base md:text-lg font-extrabold uppercase tracking-tight text-[#f2f5f3] transition-colors group-hover:text-white">
+          <h3 className="font-sans text-base md:text-lg font-extrabold uppercase leading-snug tracking-tight text-[#f2f5f3] transition-colors group-hover:text-white">
             {pillar.title}
           </h3>
 
@@ -233,7 +233,7 @@ export function CareerRevealBlock() {
           </span>
         </div>
 
-        <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.15] text-balance">
+        <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.25] text-balance">
           <span className="inline-block">HỢP GU, CÙNG NHÀ,</span>{" "}
           <span className="inline-block">ĐI ĐƯỜNG DÀI.</span>
         </h2>

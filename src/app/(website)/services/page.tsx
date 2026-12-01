@@ -201,7 +201,7 @@ export default async function ServicesPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Left Column (Editorial Typography) */}
             <div className="lg:col-span-7 flex flex-col justify-center">
-              <h1 className="font-sans text-3xl sm:text-4xl lg:text-5xl xl:text-[3.25rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.08] sm:whitespace-nowrap">
+              <h1 className="font-sans text-3xl sm:text-4xl lg:text-5xl xl:text-[3.25rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.28] sm:leading-[1.25] sm:whitespace-nowrap">
                 MẤY MÓN NGHỀ TẠI TOTO
               </h1>
               <p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-white/70 font-sans text-balance">
@@ -257,7 +257,7 @@ export default async function ServicesPage() {
                 Bảng Giá &amp; Dịch Vụ
               </span>
             </div>
-            <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.15] md:whitespace-nowrap">
+            <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.25] md:whitespace-nowrap">
               DỊCH VỤ CHỈN CHU &amp; MINH BẠCH
             </h2>
             <p className="mt-5 max-w-3xl mx-auto text-sm sm:text-base leading-relaxed text-white/65 text-balance">
@@ -282,7 +282,7 @@ export default async function ServicesPage() {
                 Lookbook
               </span>
             </div>
-            <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.15] md:whitespace-nowrap">
+            <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.25] md:whitespace-nowrap">
               GÓC THÀNH PHẨM
             </h2>
             <p className="mt-5 max-w-3xl mx-auto text-sm sm:text-base leading-relaxed text-white/65 text-balance">
@@ -306,7 +306,7 @@ export default async function ServicesPage() {
                 Đội Ngũ Thợ
               </span>
             </div>
-            <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.15] md:whitespace-nowrap">
+            <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.25] md:whitespace-nowrap">
               TỔ ĐỘI TOTO
             </h2>
             <p className="mt-5 max-w-3xl mx-auto text-sm sm:text-base leading-relaxed text-white/65 text-balance">
@@ -328,7 +328,7 @@ export default async function ServicesPage() {
               TƯ VẤN
             </span>
           </div>
-          <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-[#f2f5f3] leading-[1.15] md:whitespace-nowrap">
+          <h2 className="font-sans text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-[#f2f5f3] leading-[1.25] md:whitespace-nowrap">
             Tư vấn kiểu tóc hay chọn thợ hợp gu?
           </h2>
           <p className="mt-6 max-w-xl mx-auto text-sm sm:text-base leading-relaxed text-white/65">

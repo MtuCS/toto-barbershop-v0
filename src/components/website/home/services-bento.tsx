@@ -55,7 +55,7 @@ function ServiceBlock({ service, step }: { service: Service; step: 0 | 1 }) {
       <span className="mt-3 flex items-start justify-between gap-5">
         <span
           data-service-title
-          className="font-sans text-[clamp(1.9rem,3vw,3.2rem)] font-extrabold leading-[0.98] tracking-[-0.05em] text-[#f2f5f3] transition-colors duration-300 group-hover:text-[#79b8a7] group-focus-visible:text-[#79b8a7]"
+          className="font-sans text-[clamp(1.9rem,3vw,3.2rem)] font-extrabold leading-[1.18] tracking-[-0.05em] text-[#f2f5f3] transition-colors duration-300 group-hover:text-[#79b8a7] group-focus-visible:text-[#79b8a7]"
         >
           {service.title}
         </span>
@@ -329,7 +329,7 @@ export function ServicesBento() {
 
             <h2
               id="home-services-title"
-              className="home-section-title mt-4 text-center font-sans text-[clamp(2.5rem,5vw,4.25rem)] font-bold leading-[1.05] tracking-[-0.04em] text-[#f2f5f3]"
+              className="home-section-title mt-4 text-center font-sans text-[clamp(2.5rem,5vw,4.25rem)] font-bold leading-[1.2] tracking-[-0.04em] text-[#f2f5f3]"
             >
               <span
                 data-services-title-mask
