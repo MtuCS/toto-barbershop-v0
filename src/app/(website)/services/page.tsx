@@ -13,7 +13,8 @@ import {
   FigmaTeamList,
   type FigmaTeamMember,
 } from "@/components/website/services/figma-team-list";
-import { getLookbooks, getTeamMembers } from "@/lib/api";
+import { getLookbooks, getSettings, getTeamMembers } from "@/lib/api";
+import { resolveWebsiteVisual, type VisualSlotKey } from "@/lib/website-visuals";
 
 export const metadata: Metadata = {
   title: "Mấy Món Nghề Tại ToTo — Dịch Vụ Chỉn Chu & Minh Bạch",
@@ -151,11 +152,28 @@ const fallbackTeamMembers: FigmaTeamMember[] = [
   },
 ];
 
+const SERVICE_GROUP_VISUAL_KEYS: readonly VisualSlotKey[] = [
+  "serviceGroup1Image",
+  "serviceGroup2Image",
+  "serviceGroup3Image",
+  "serviceGroup4Image",
+];
+
 export default async function ServicesPage() {
-  const [lookbooks, team] = await Promise.all([
+  const [lookbooks, team, settings] = await Promise.all([
     getLookbooks(),
     getTeamMembers(),
+    getSettings(),
   ]);
+
+  const servicesHeroImage = resolveWebsiteVisual(settings, "servicesHeroImage");
+  const serviceGroups: FigmaServiceGroup[] = defaultServiceGroups.map((group, index) => {
+    const visualKey = SERVICE_GROUP_VISUAL_KEYS[index];
+    return {
+      ...group,
+      image: visualKey ? resolveWebsiteVisual(settings, visualKey) : group.image,
+    };
+  });
 
   const lookbookGallery = lookbooks.filter(
     (item) => item.category !== "Shop" && item.published !== false
@@ -214,7 +232,7 @@ export default async function ServicesPage() {
               <div className="group relative rounded-[2rem] p-1.5 border border-white/10 bg-white/[0.02] shadow-[0_25px_60px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-all duration-500 hover:border-[#79b8a7]/40">
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[calc(2rem-0.375rem)] border border-white/5 bg-black/60">
                   <Image
-                    src="/images/service-banner.jpg"
+                    src={servicesHeroImage}
                     alt="Video tổng hợp dịch vụ ToTo Barbershop"
                     fill
                     priority
@@ -266,7 +284,7 @@ export default async function ServicesPage() {
           </div>
 
           {/* 4 Nhóm Thẻ Dịch Vụ (Không quy trình, chỉ hình minh họa + giá, CTA Tìm hiểu) */}
-          <FigmaServicesList groups={defaultServiceGroups} />
+          <FigmaServicesList groups={serviceGroups} />
         </div>
       </section>
 

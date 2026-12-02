@@ -195,7 +195,16 @@ export function TrainingPillarsGrid() {
   );
 }
 
-export function CareerRevealBlock() {
+export interface TrainingFaqItem {
+  question: string;
+  answer: string;
+}
+
+export function CareerRevealBlock({
+  careerImage = "/images/ourshop-5.jpg",
+}: {
+  careerImage?: string;
+} = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -282,7 +291,7 @@ export function CareerRevealBlock() {
         <div className="group relative rounded-[2rem] p-1.5 border border-white/10 bg-white/[0.02] shadow-[0_25px_60px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-all duration-500 hover:border-[#79b8a7]/40">
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[calc(2rem-0.375rem)] border border-white/5 bg-black/60">
             <Image
-              src="/images/ourshop-5.jpg"
+              src={careerImage || "/images/ourshop-5.jpg"}
               alt="Anh em thợ cạo và học viên ToTo Barbershop"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
@@ -296,8 +305,13 @@ export function CareerRevealBlock() {
   );
 }
 
-export function TrainingFaqAccordion() {
+export function TrainingFaqAccordion({
+  faqs,
+}: {
+  faqs?: TrainingFaqItem[];
+} = {}) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const items = faqs && faqs.length > 0 ? faqs : TRAINING_FAQS;
 
   const toggleIndex = (idx: number) => {
     setOpenIndex((prev) => (prev === idx ? null : idx));
@@ -306,7 +320,7 @@ export function TrainingFaqAccordion() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: TRAINING_FAQS.map((item) => ({
+    mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {
@@ -323,7 +337,7 @@ export function TrainingFaqAccordion() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       <div className="divide-y divide-white/10 border-y border-white/10">
-        {TRAINING_FAQS.map((faq, idx) => {
+        {items.map((faq, idx) => {
           const isOpen = openIndex === idx;
           const panelId = `training-faq-panel-${idx}`;
           const buttonId = `training-faq-btn-${idx}`;

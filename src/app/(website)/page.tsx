@@ -6,8 +6,13 @@ import { HomeTestimonials } from "@/components/website/home/home-testimonials"
 import { HomeLookbook } from "@/components/website/home/home-lookbook"
 import { HomeValues } from "@/components/website/home/home-values"
 import { FaqAccordion } from "@/components/website/faq-accordion"
+import { getSettings } from "@/lib/api"
+import { resolveWebsiteVisual } from "@/lib/website-visuals"
 
-export default function HomePage() {
+export default async function HomePage() {
+  const settings = await getSettings()
+  const heroImage = resolveWebsiteVisual(settings, "homeHeroImage")
+
   return (
     <>
 
@@ -15,7 +20,7 @@ export default function HomePage() {
         <Marquee />
         <VisualVideo />
       </div>
-      <Hero />
+      <Hero heroImage={heroImage} />
       {/* <QuickInfo /> */}
       <ServicesBento />
       <HomeValues />

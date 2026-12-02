@@ -28,6 +28,28 @@ import { useCustomerUserStore } from "./customer-user-store"
 // edits survive reloads. Backend hook point: swap each action for an API call.
 // ============================================================================
 
+function getApiBaseUrl(): string {
+  return (process.env.NEXT_PUBLIC_API_URL || "/api").replace(/\/$/, "")
+}
+
+async function revalidateStorefrontPages(paths: string[] = ["/", "/services", "/training"]) {
+  if (typeof window === "undefined") return
+  const token = useAuthStore.getState().session?.token
+  if (!token) return
+  try {
+    await fetch("/api/revalidate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ paths }),
+    })
+  } catch {
+    // Non-blocking best-effort cache invalidation
+  }
+}
+
 export interface OrderPagination {
   page: number
   pageSize: number
@@ -132,7 +154,7 @@ interface DataState {
   deleteFaq: (id: string | number) => Promise<void>
 
   // Settings
-  updateSettings: (settings: SettingsData) => Promise<void>
+  updateSettings: (settings: SettingsData) => Promise<boolean>
 
   // Messages
   updateMessageStatus: (id: string, status: string) => Promise<void>
@@ -199,7 +221,7 @@ export const useDataStore = create<DataState>()(
 
       fetchServices: async () => {
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/services`);
+          const res = await fetch(`${getApiBaseUrl()}/services`);
           if (res.ok) {
             const data = await res.json();
             set({ services: data });
@@ -210,31 +232,31 @@ export const useDataStore = create<DataState>()(
       },
       fetchCourses: async () => {
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/courses`);
+          const res = await fetch(`${getApiBaseUrl()}/courses`);
           if (res.ok) set({ courses: await res.json() });
         } catch (error) { console.error(error); }
       },
       fetchStories: async () => {
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/stories`);
+          const res = await fetch(`${getApiBaseUrl()}/stories`);
           if (res.ok) set({ stories: await res.json() });
         } catch (error) { console.error(error); }
       },
       fetchLookbook: async () => {
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/lookbooks`);
+          const res = await fetch(`${getApiBaseUrl()}/lookbooks`);
           if (res.ok) set({ lookbook: await res.json() });
         } catch (error) { console.error(error); }
       },
       fetchTeamMembers: async () => {
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/team-members`);
+          const res = await fetch(`${getApiBaseUrl()}/team-members`);
           if (res.ok) set({ teamMembers: await res.json() });
         } catch (error) { console.error("Failed to fetch team members:", error); }
       },
       fetchMedia: async () => {
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/media`);
+          const res = await fetch(`${getApiBaseUrl()}/media`);
           if (res.ok) set({ media: await res.json() });
         } catch (error) { console.error(error); }
       },
@@ -257,7 +279,7 @@ export const useDataStore = create<DataState>()(
           if (params?.all) query.set('all', 'true');
 
           const qs = query.toString();
-          const url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/orders${qs ? `?${qs}` : ''}`;
+          const url = `${getApiBaseUrl()}/orders${qs ? `?${qs}` : ''}`;
 
           const res = await fetch(url, {
             headers: {
@@ -283,7 +305,7 @@ export const useDataStore = create<DataState>()(
       fetchPromoCodes: async () => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/promo`, {
+          const res = await fetch(`${getApiBaseUrl()}/promo`, {
             headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
           });
           if (res.ok) set({ promoCodes: await res.json() });
@@ -293,7 +315,7 @@ export const useDataStore = create<DataState>()(
       fetchUsers: async () => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/auth/users`, {
+          const res = await fetch(`${getApiBaseUrl()}/auth/users`, {
             headers: {
               ...(token ? { 'Authorization': `Bearer ${token}` } : {})
             }
@@ -310,7 +332,7 @@ export const useDataStore = create<DataState>()(
       createUser: async (userData: any) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/auth/users`, {
+          const res = await fetch(`${getApiBaseUrl()}/auth/users`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -335,7 +357,7 @@ export const useDataStore = create<DataState>()(
       updateUser: async (id: string | number, userData: any) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/auth/users/${id}`, {
+          const res = await fetch(`${getApiBaseUrl()}/auth/users/${id}`, {
             method: 'PUT',
             headers: {
               'Content-Type': 'application/json',
@@ -362,7 +384,7 @@ export const useDataStore = create<DataState>()(
       deleteUser: async (id: string | number) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/auth/users/${id}`, {
+          const res = await fetch(`${getApiBaseUrl()}/auth/users/${id}`, {
             method: 'DELETE',
             headers: {
               ...(token ? { 'Authorization': `Bearer ${token}` } : {})
@@ -386,7 +408,7 @@ export const useDataStore = create<DataState>()(
       updateOrderStatus: async (id, data) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/orders/${id}/status`, {
+          const res = await fetch(`${getApiBaseUrl()}/orders/${id}/status`, {
             method: 'PUT',
             headers: {
               'Content-Type': 'application/json',
@@ -413,7 +435,7 @@ export const useDataStore = create<DataState>()(
       markCodCollected: async (id) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/orders/${id}/mark-cod-collected`, {
+          const res = await fetch(`${getApiBaseUrl()}/orders/${id}/mark-cod-collected`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -439,7 +461,7 @@ export const useDataStore = create<DataState>()(
       blockPhone: async (phone, reason) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/orders/blacklist`, {
+          const res = await fetch(`${getApiBaseUrl()}/orders/blacklist`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -465,7 +487,7 @@ export const useDataStore = create<DataState>()(
       unblockPhone: async (phone) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/orders/blacklist/${phone}`, {
+          const res = await fetch(`${getApiBaseUrl()}/orders/blacklist/${phone}`, {
             method: 'DELETE',
             headers: {
               ...(token ? { 'Authorization': `Bearer ${token}` } : {})
@@ -485,7 +507,7 @@ export const useDataStore = create<DataState>()(
       fetchBlockedPhones: async () => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/orders/blacklist`, {
+          const res = await fetch(`${getApiBaseUrl()}/orders/blacklist`, {
             headers: {
               ...(token ? { 'Authorization': `Bearer ${token}` } : {})
             }
@@ -500,7 +522,7 @@ export const useDataStore = create<DataState>()(
       fetchOrderHistory: async (id) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/orders/${id}/history`, {
+          const res = await fetch(`${getApiBaseUrl()}/orders/${id}/history`, {
             headers: {
               ...(token ? { 'Authorization': `Bearer ${token}` } : {})
             }
@@ -517,7 +539,7 @@ export const useDataStore = create<DataState>()(
 
       cancelOrder: async (id, token) => {
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/orders/${id}/cancel`, {
+          const res = await fetch(`${getApiBaseUrl()}/orders/${id}/cancel`, {
             method: 'PUT',
             headers: { Authorization: `Bearer ${token}` }
           });
@@ -584,7 +606,7 @@ export const useDataStore = create<DataState>()(
       deleteProduct: async (id) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/products/${id}`, {
+          const res = await fetch(`${getApiBaseUrl()}/products/${id}`, {
             method: 'DELETE',
             headers: {
               ...(token ? { 'Authorization': `Bearer ${token}` } : {})
@@ -607,8 +629,8 @@ export const useDataStore = create<DataState>()(
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
           const isUpdate = !!category.id;
           const url = isUpdate 
-            ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/categories/${category.id}`
-            : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/categories`;
+            ? `${getApiBaseUrl()}/categories/${category.id}`
+            : `${getApiBaseUrl()}/categories`;
           const method = isUpdate ? 'PUT' : 'POST';
           
           const res = await fetch(url, {
@@ -636,7 +658,7 @@ export const useDataStore = create<DataState>()(
       deleteCategory: async (id) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/categories/${id}`, {
+          const res = await fetch(`${getApiBaseUrl()}/categories/${id}`, {
             method: 'DELETE',
             headers: {
               ...(token ? { 'Authorization': `Bearer ${token}` } : {})
@@ -659,8 +681,8 @@ export const useDataStore = create<DataState>()(
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
           const isUpdate = !!service.id;
           const url = isUpdate 
-            ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/services/${service.id}`
-            : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/services`;
+            ? `${getApiBaseUrl()}/services/${service.id}`
+            : `${getApiBaseUrl()}/services`;
           const method = isUpdate ? 'PUT' : 'POST';
           
           const res = await fetch(url, {
@@ -674,6 +696,7 @@ export const useDataStore = create<DataState>()(
           
           if (res.ok) {
             get().fetchServices();
+            void revalidateStorefrontPages(['/', '/services']);
             toast.success(isUpdate ? "Đã cập nhật dịch vụ thành công!" : "Đã tạo dịch vụ mới thành công!");
           } else {
             const err = await res.json().catch(() => ({}));
@@ -688,7 +711,7 @@ export const useDataStore = create<DataState>()(
       deleteService: async (id) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/services/${id}`, {
+          const res = await fetch(`${getApiBaseUrl()}/services/${id}`, {
             method: 'DELETE',
             headers: {
               ...(token ? { 'Authorization': `Bearer ${token}` } : {})
@@ -696,6 +719,7 @@ export const useDataStore = create<DataState>()(
           });
           if (res.ok) {
             get().fetchServices();
+            void revalidateStorefrontPages(['/', '/services']);
             toast.success("Đã xóa dịch vụ thành công!");
           } else {
             toast.error('Lỗi khi xóa dịch vụ');
@@ -710,10 +734,11 @@ export const useDataStore = create<DataState>()(
       upsertCourse: async (course) => {
         const token = useAuthStore.getState().session?.token;
         const isUpdate = !!course.id && !String(course.id).startsWith('t-');
-        const url = isUpdate ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/courses/${course.id}` : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/courses`;
+        const url = isUpdate ? `${getApiBaseUrl()}/courses/${course.id}` : `${getApiBaseUrl()}/courses`;
         const res = await fetch(url, { method: isUpdate ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(course) });
         if (res.ok) {
           get().fetchCourses();
+          void revalidateStorefrontPages(['/training']);
           toast.success("Đã lưu khóa đào tạo thành công!");
         } else {
           toast.error("Lỗi khi lưu khóa đào tạo");
@@ -721,9 +746,10 @@ export const useDataStore = create<DataState>()(
       },
       deleteCourse: async (id) => {
         const token = useAuthStore.getState().session?.token;
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/courses/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+        const res = await fetch(`${getApiBaseUrl()}/courses/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
         if (res.ok) {
           get().fetchCourses();
+          void revalidateStorefrontPages(['/training']);
           toast.success("Đã xóa khóa đào tạo thành công!");
         } else {
           toast.error("Lỗi khi xóa khóa đào tạo");
@@ -734,7 +760,7 @@ export const useDataStore = create<DataState>()(
       upsertStory: async (story) => {
         const token = useAuthStore.getState().session?.token;
         const isUpdate = !!story.id && !String(story.id).startsWith('st-');
-        const url = isUpdate ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/stories/${story.id}` : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/stories`;
+        const url = isUpdate ? `${getApiBaseUrl()}/stories/${story.id}` : `${getApiBaseUrl()}/stories`;
         const res = await fetch(url, { method: isUpdate ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(story) });
         if (res.ok) {
           get().fetchStories();
@@ -745,7 +771,7 @@ export const useDataStore = create<DataState>()(
       },
       deleteStory: async (id) => {
         const token = useAuthStore.getState().session?.token;
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/stories/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+        const res = await fetch(`${getApiBaseUrl()}/stories/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
         if (res.ok) {
           get().fetchStories();
           toast.success("Đã xóa câu chuyện thành công!");
@@ -759,10 +785,11 @@ export const useDataStore = create<DataState>()(
       upsertLookbook: async (item) => {
         const token = useAuthStore.getState().session?.token;
         const isUpdate = Boolean(item.id);
-        const url = isUpdate ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/lookbooks/${item.id}` : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/lookbooks`;
+        const url = isUpdate ? `${getApiBaseUrl()}/lookbooks/${item.id}` : `${getApiBaseUrl()}/lookbooks`;
         const res = await fetch(url, { method: isUpdate ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(item) });
         if (res.ok) {
           get().fetchLookbook();
+          void revalidateStorefrontPages(['/', '/services', '/lookbook']);
           toast.success("Đã lưu lookbook thành công!");
         } else {
           toast.error("Lỗi khi lưu lookbook");
@@ -770,9 +797,10 @@ export const useDataStore = create<DataState>()(
       },
       deleteLookbook: async (id) => {
         const token = useAuthStore.getState().session?.token;
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/lookbooks/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+        const res = await fetch(`${getApiBaseUrl()}/lookbooks/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
         if (res.ok) {
           get().fetchLookbook();
+          void revalidateStorefrontPages(['/', '/services', '/lookbook']);
           toast.success("Đã xóa lookbook thành công!");
         } else {
           toast.error("Lỗi khi xóa lookbook");
@@ -782,7 +810,7 @@ export const useDataStore = create<DataState>()(
       upsertTeamMember: async (item) => {
         const token = useAuthStore.getState().session?.token;
         const isUpdate = Boolean(item.id);
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+        const baseUrl = getApiBaseUrl();
         const res = await fetch(isUpdate ? `${baseUrl}/team-members/${item.id}` : `${baseUrl}/team-members`, {
           method: isUpdate ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -790,6 +818,7 @@ export const useDataStore = create<DataState>()(
         });
         if (res.ok) {
           get().fetchTeamMembers();
+          void revalidateStorefrontPages(['/services']);
           toast.success(isUpdate ? "Đã cập nhật thành viên đội ngũ!" : "Đã thêm thành viên đội ngũ!");
         } else {
           const error = await res.json().catch(() => ({}));
@@ -798,13 +827,14 @@ export const useDataStore = create<DataState>()(
       },
       deleteTeamMember: async (id) => {
         const token = useAuthStore.getState().session?.token;
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+        const baseUrl = getApiBaseUrl();
         const res = await fetch(`${baseUrl}/team-members/${id}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {
           get().fetchTeamMembers();
+          void revalidateStorefrontPages(['/services']);
           toast.success("Đã xóa thành viên đội ngũ!");
         } else {
           toast.error("Lỗi khi xóa thành viên đội ngũ");
@@ -816,8 +846,8 @@ export const useDataStore = create<DataState>()(
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
           const isUpdate = !!promo.id;
           const url = isUpdate 
-            ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/promo/${promo.id}`
-            : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/promo`;
+            ? `${getApiBaseUrl()}/promo/${promo.id}`
+            : `${getApiBaseUrl()}/promo`;
           const method = isUpdate ? 'PUT' : 'POST';
           
           const res = await fetch(url, {
@@ -845,7 +875,7 @@ export const useDataStore = create<DataState>()(
       deletePromoCode: async (id) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/promo/${id}`, {
+          const res = await fetch(`${getApiBaseUrl()}/promo/${id}`, {
             method: 'DELETE',
             headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
           });
@@ -865,19 +895,19 @@ export const useDataStore = create<DataState>()(
 
       addMedia: async (item) => {
         const token = useAuthStore.getState().session?.token;
-        await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(item) });
+        await fetch(`${getApiBaseUrl()}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(item) });
         get().fetchMedia();
       },
       deleteMedia: async (id) => {
         const token = useAuthStore.getState().session?.token;
-        await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/media/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+        await fetch(`${getApiBaseUrl()}/media/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
         get().fetchMedia();
       },
 
 
       fetchFaqs: async () => {
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/faqs`);
+          const res = await fetch(`${getApiBaseUrl()}/faqs`);
           if (res.ok) set({ faqs: await res.json() });
         } catch (error) { console.error(error); }
       },
@@ -887,31 +917,37 @@ export const useDataStore = create<DataState>()(
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
           const isUpdate = !!faq.id;
           const url = isUpdate 
-            ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/faqs/${faq.id}`
-            : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/faqs`;
+            ? `${getApiBaseUrl()}/faqs/${faq.id}`
+            : `${getApiBaseUrl()}/faqs`;
           const res = await fetch(url, {
             method: isUpdate ? 'PUT' : 'POST',
             headers: { 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
             body: JSON.stringify(faq)
           });
-          if (res.ok) get().fetchFaqs();
+          if (res.ok) {
+            get().fetchFaqs();
+            void revalidateStorefrontPages(['/training', '/services', '/']);
+          }
         } catch (error) { console.error(error); toast.error('Failed to save FAQ'); }
       },
       
       deleteFaq: async (id) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/faqs/${id}`, {
+          const res = await fetch(`${getApiBaseUrl()}/faqs/${id}`, {
             method: 'DELETE',
             headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
           });
-          if (res.ok) get().fetchFaqs();
+          if (res.ok) {
+            get().fetchFaqs();
+            void revalidateStorefrontPages(['/training', '/services', '/']);
+          }
         } catch (error) { console.error(error); toast.error('Failed to delete FAQ'); }
       },
 
       fetchSettings: async () => {
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || '/api'}/settings`);
+          const res = await fetch(`${getApiBaseUrl()}/settings`);
           if (res.ok) {
             const raw = await res.json();
             set({ settings: normalizeLegacySettings(raw) });
@@ -922,24 +958,31 @@ export const useDataStore = create<DataState>()(
       updateSettings: async (settings) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/settings`, {
+          const res = await fetch(`${getApiBaseUrl()}/settings`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
             body: JSON.stringify(settings)
           });
           if (res.ok) {
-            set({ settings: await res.json() });
+            set({ settings: normalizeLegacySettings(await res.json()) });
+            void revalidateStorefrontPages(['/', '/services', '/training']);
             toast.success("Đã lưu Cài đặt!");
+            return true;
           } else {
             toast.error("Lưu cài đặt thất bại (Lỗi server)!");
+            return false;
           }
-        } catch (error) { console.error(error); toast.error('Failed to update settings'); }
+        } catch (error) {
+          console.error(error);
+          toast.error('Failed to update settings');
+          return false;
+        }
       },
 
       fetchMessages: async () => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/messages`, {
+          const res = await fetch(`${getApiBaseUrl()}/messages`, {
             headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
           });
           if (res.ok) set({ messages: await res.json() });
@@ -949,7 +992,7 @@ export const useDataStore = create<DataState>()(
       updateMessageStatus: async (id, status) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/messages/${id}/status`, {
+          const res = await fetch(`${getApiBaseUrl()}/messages/${id}/status`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
             body: JSON.stringify({ status })
@@ -966,7 +1009,7 @@ export const useDataStore = create<DataState>()(
       deleteMessage: async (id) => {
         try {
           const token = typeof window !== 'undefined' ? useAuthStore.getState().session?.token : null;
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/messages/${id}`, {
+          const res = await fetch(`${getApiBaseUrl()}/messages/${id}`, {
             method: 'DELETE',
             headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
           });

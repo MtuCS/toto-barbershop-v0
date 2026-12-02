@@ -6,10 +6,13 @@ const API_URL = process.env.BACKEND_URL || 'http://localhost:5000'
 async function safeFetch<T>(endpoint: string, fallback: T, options?: RequestInit): Promise<T> {
   const reqId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : undefined;
   const url = `${API_URL}${endpoint}`;
+  const controller = !options?.signal ? new AbortController() : undefined;
+  const timer = controller ? setTimeout(() => controller.abort(), 4000) : undefined;
   
   try {
     const res = await fetch(url, {
       ...options,
+      signal: options?.signal ?? controller?.signal,
       headers: {
         ...options?.headers,
         ...(reqId ? { 'X-Request-Id': reqId } : {}),
@@ -25,6 +28,8 @@ async function safeFetch<T>(endpoint: string, fallback: T, options?: RequestInit
   } catch (error) {
     clientLogger.error(`Failed to fetch from ${endpoint}`, error, reqId);
     return fallback;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 

@@ -55,7 +55,7 @@ import Link from "next/link";
 import TextType from "@/components/ui/text-type";
 import Image from "next/image";
 
-export function Hero() {
+export function Hero({ heroImage = "/images/Visual.jpg" }: { heroImage?: string } = {}) {
   const sceneRef = useRef<HTMLElement>(null);
   const [replayKey, setReplayKey] = useState(0);
 
@@ -130,7 +130,7 @@ export function Hero() {
 
           <div className="home-hero-media relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-white/10 shadow-[0_24px_70px_rgba(0,0,0,0.35)] sm:aspect-[16/9] lg:aspect-[16/8]">
             <Image
-              src="/images/Visual.jpg"
+              src={heroImage || "/images/Visual.jpg"}
               alt="Visual ToTo Barbershop"
               fill
               priority
