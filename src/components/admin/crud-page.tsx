@@ -21,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
 import type { Product, ProductVariant, StoryBlock, StoryBlockType } from "@/types"
+import { WebsiteVisualsManager } from "./website-visuals-manager"
 
 // ============================================================================
 // Config: Section labels
@@ -1256,6 +1257,13 @@ function ProductForm({ initial, onSave, onCancel }: {
 function SettingsForm() {
   const d = useDataStore()
   const [form, setForm] = useState(d.settings || {})
+  const { media: cMedia, products: cProducts, lookbook: cLookbook, stories: cStories } = d
+  const allMediaList = useMemo(
+    () => getAllMediaItems({ media: cMedia, products: cProducts, lookbook: cLookbook, stories: cStories }),
+    [cMedia, cProducts, cLookbook, cStories]
+  )
+  const [openVisualPicker, setOpenVisualPicker] = useState(false)
+  const [visualPickCallback, setVisualPickCallback] = useState<((url: string) => void) | null>(null)
   
   useEffect(() => {
     if (d.settings && Object.keys(d.settings).length > 0) {
@@ -1277,6 +1285,7 @@ function SettingsForm() {
     // Đảm bảo đồng bộ cả social và socials để tương thích ngược mọi nơi
     const payload = {
       ...form,
+      visuals: d.settings?.visuals ?? form.visuals,
       social: form.social || form.socials || {},
       socials: form.social || form.socials || {}
     }
@@ -1335,7 +1344,32 @@ function SettingsForm() {
         <Button onClick={handleSave} className="sm:col-span-2 mt-4">Lưu thay đổi</Button>
       </div>
 
+      <WebsiteVisualsManager
+        scope="all"
+        className="max-w-6xl"
+        onPickFromMediaLibrary={(onSelect) => {
+          setVisualPickCallback(() => onSelect)
+          setOpenVisualPicker(true)
+        }}
+      />
+
       <ChangeAdminPasswordCard />
+
+      <MediaPickerModal
+        open={openVisualPicker}
+        onClose={() => {
+          setOpenVisualPicker(false)
+          setVisualPickCallback(null)
+        }}
+        onSelect={(urls) => {
+          if (visualPickCallback && urls[0]) {
+            visualPickCallback(urls[0])
+            setVisualPickCallback(null)
+          }
+        }}
+        multiple={false}
+        mediaList={allMediaList}
+      />
     </div>
   )
 }
@@ -2525,6 +2559,7 @@ export function CrudPage({ section }: { section: string }) {
   const [mediaSourceFilter, setMediaSourceFilter] = useState("ALL")
   const [openGenericMediaPicker, setOpenGenericMediaPicker] = useState(false)
   const [genericMediaField, setGenericMediaField] = useState<string | null>(null)
+  const [visualPickCallback, setVisualPickCallback] = useState<((url: string) => void) | null>(null)
 
   // Customer & Staff Support States (Reset Password & Detail Drawer)
   const [resetPasswordUser, setResetPasswordUser] = useState<Row | null>(null)
@@ -3169,6 +3204,15 @@ export function CrudPage({ section }: { section: string }) {
           </div>
         ) : section === "services" ? (
           <>
+            <WebsiteVisualsManager
+              scope="services"
+              className="m-4 mb-0 md:m-6 md:mb-0"
+              onPickFromMediaLibrary={(onSelect) => {
+                setVisualPickCallback(() => onSelect)
+                setGenericMediaField(null)
+                setOpenGenericMediaPicker(true)
+              }}
+            />
             <ServicesAdminGrid
               rows={paginatedRows}
               onEdit={handleEdit}
@@ -3863,6 +3907,18 @@ export function CrudPage({ section }: { section: string }) {
         )}
       </div>
 
+      {section === "training" && (
+        <WebsiteVisualsManager
+          scope="training"
+          className="mt-6"
+          onPickFromMediaLibrary={(onSelect) => {
+            setVisualPickCallback(() => onSelect)
+            setGenericMediaField(null)
+            setOpenGenericMediaPicker(true)
+          }}
+        />
+      )}
+
       {/* Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className={section === "products" ? "sm:max-w-4xl lg:max-w-5xl max-h-[90vh] overflow-y-auto overflow-x-hidden p-6" : section === "merchandise-stories" ? "sm:max-w-3xl max-h-[90vh] overflow-y-auto overflow-x-hidden p-6" : section === "services" ? "sm:max-w-4xl max-h-[92vh] overflow-y-auto overflow-x-hidden p-6" : "sm:max-w-[500px] max-h-[90vh] overflow-y-auto overflow-x-hidden p-6"}>
@@ -4487,8 +4543,16 @@ export function CrudPage({ section }: { section: string }) {
       {/* Generic Media Picker for other CMS entities (Lookbook, Stories, Categories) */}
       <MediaPickerModal
         open={openGenericMediaPicker}
-        onClose={() => setOpenGenericMediaPicker(false)}
+        onClose={() => {
+          setOpenGenericMediaPicker(false)
+          setVisualPickCallback(null)
+        }}
         onSelect={(urls) => {
+          if (visualPickCallback && urls[0]) {
+            visualPickCallback(urls[0])
+            setVisualPickCallback(null)
+            return
+          }
           if (genericMediaField && urls[0]) {
             handleChange(genericMediaField, urls[0]);
           }

@@ -8,7 +8,10 @@ import {
   TrainingPillarsGrid,
   CareerRevealBlock,
   TrainingFaqAccordion,
+  type TrainingFaqItem,
 } from "@/components/website/training-sections";
+import { getFaqs, getSettings } from "@/lib/api";
+import { resolveWebsiteVisual } from "@/lib/website-visuals";
 
 export const metadata: Metadata = {
   title: "Đào tạo nghề Barber thực chiến | ToTo Barbershop",
@@ -25,7 +28,26 @@ const MESSENGER_CONSULT_URL =
     "Chào ToTo Barbershop, mình muốn nhận tư vấn về khóa học nghề Barber tại 85 Đồng Đen!"
   );
 
-export default function TrainingPage() {
+export default async function TrainingPage() {
+  const [settings, allFaqs] = await Promise.all([getSettings(), getFaqs()]);
+  const trainingHeroImage = resolveWebsiteVisual(settings, "trainingHeroImage");
+  const trainingCareerImage = resolveWebsiteVisual(settings, "trainingCareerImage");
+  const trainingInstructorImage = resolveWebsiteVisual(settings, "trainingInstructorImage");
+  const trainingFaqs: TrainingFaqItem[] = (Array.isArray(allFaqs) ? allFaqs : [])
+    .filter(
+      (item) =>
+        item?.category === "training" &&
+        typeof item?.question === "string" &&
+        typeof item?.answer === "string" &&
+        item.question.trim() &&
+        item.answer.trim()
+    )
+    .sort((a, b) => Number(a?.order ?? 0) - Number(b?.order ?? 0))
+    .map((item) => ({
+      question: item.question.trim(),
+      answer: item.answer.trim(),
+    }));
+
   return (
     <MarketingPageShell className="bg-[#07110f] text-[#f2f5f3]">
       <div className="mx-auto max-w-[1400px] px-5 pt-6 md:px-8">
@@ -88,7 +110,7 @@ export default function TrainingPage() {
               <div className="group relative rounded-[2rem] p-1.5 border border-white/10 bg-white/[0.02] shadow-[0_25px_60px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-all duration-500 hover:border-[#79b8a7]/40">
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[calc(2rem-0.375rem)] border border-white/5 bg-black/60">
                   <Image
-                    src="/images/service-banner.jpg"
+                    src={trainingHeroImage}
                     alt="Đào tạo nghề Barber thực chiến tại ToTo Barbershop"
                     fill
                     priority
@@ -145,7 +167,7 @@ export default function TrainingPage() {
       {/* ===================================================================== */}
       <section className="relative px-5 py-12 md:px-8 md:py-16 border-b border-white/10 bg-[#07110f]">
         <div className="mx-auto max-w-[1400px]">
-          <CareerRevealBlock />
+          <CareerRevealBlock careerImage={trainingCareerImage} />
         </div>
       </section>
 
@@ -172,7 +194,7 @@ export default function TrainingPage() {
             </div>
 
             <div className="lg:col-span-7">
-              <TrainingFaqAccordion />
+              <TrainingFaqAccordion faqs={trainingFaqs} />
             </div>
           </div>
         </div>
@@ -231,7 +253,7 @@ export default function TrainingPage() {
               <div className="group relative rounded-[2rem] p-1.5 border border-white/10 bg-white/[0.02] shadow-[0_25px_60px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-all duration-500 hover:border-[#79b8a7]/40">
                 <div className="relative aspect-square w-full overflow-hidden rounded-[calc(2rem-0.375rem)] border border-white/5 bg-black/60">
                   <Image
-                    src="/images/instructor.png"
+                    src={trainingInstructorImage}
                     alt="Đào tạo học viên Barber thực chiến tại ToTo Barbershop 85 Đồng Đen"
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"

@@ -369,6 +369,19 @@ export interface SettingsData {
     accountNumber: string
   }
   seo: SeoFields
+  visuals?: WebsiteVisuals
+}
+
+export interface WebsiteVisuals {
+  homeHeroImage?: string
+  servicesHeroImage?: string
+  serviceGroup1Image?: string
+  serviceGroup2Image?: string
+  serviceGroup3Image?: string
+  serviceGroup4Image?: string
+  trainingHeroImage?: string
+  trainingCareerImage?: string
+  trainingInstructorImage?: string
 }
 
 // ---------------------------------------------------------------------------

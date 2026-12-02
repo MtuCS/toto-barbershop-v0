@@ -200,7 +200,7 @@ export function DashboardContent() {
               </button>
             ))}
           </div>
-          <Button onClick={() => window.open(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/stats/export`, '_blank')} className="bg-primary hover:bg-primary/90 text-white rounded-xl h-9 px-4 flex items-center gap-2 text-sm">
+          <Button onClick={() => window.open(`${(process.env.NEXT_PUBLIC_API_URL || '/api').replace(/\/$/, '')}/stats/export`, '_blank')} className="bg-primary hover:bg-primary/90 text-white rounded-xl h-9 px-4 flex items-center gap-2 text-sm">
             <Download className="w-4 h-4" />
             Xuất Excel
           </Button>
