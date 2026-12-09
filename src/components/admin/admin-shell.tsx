@@ -29,7 +29,7 @@ const navGroups = [
   {
     title: 'Nội dung (CMS)',
     items: [
-      ['merchandise-stories', 'Stories', BookOpen],
+      ['merchandise-stories', 'Dự án & Merch', BookOpen],
       ['lookbook', 'Lookbook', Images],
       ['media', 'Media', ImageIcon],
       ['faqs', 'FAQ', HelpCircle],

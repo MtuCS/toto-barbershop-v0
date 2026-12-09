@@ -1,129 +1,224 @@
 import Image from "next/image"
 import Link from "next/link"
-import { Cormorant_Garamond } from "next/font/google"
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react"
+import { ArrowLeft, ArrowRight, ArrowUpRight, Images } from "lucide-react"
 import type { MerchandiseStory, StoryBlock } from "@/types"
 import { MarketingPageShell } from "@/components/website/marketing-page-shell"
-
-const storySerif = Cormorant_Garamond({
-  subsets: ["latin", "vietnamese"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-})
-
-const heroPositions: Record<string, string> = {
-  "the-origin": "object-center",
-  "workwear-chapter": "object-[50%_54%]",
-}
+import { Breadcrumbs } from "@/components/website/breadcrumbs"
+import { ProjectInquiryButtons } from "@/components/website/project-inquiry-buttons"
+import { ProjectGalleryLightbox } from "@/components/website/project-gallery-lightbox"
+import {
+  extractStoryAllImages,
+  normalizeStoryBlocks,
+  sanitizeStoryImageUrl,
+} from "@/lib/beyond-the-barber"
 
 export function MerchandiseStoryPage({
   story,
   nextStory,
 }: {
   story: MerchandiseStory
-  nextStory: MerchandiseStory
+  nextStory: MerchandiseStory | null
 }) {
+  const normalizedBlocks = normalizeStoryBlocks(story.blocks)
+  const allGalleryImages = extractStoryAllImages(story)
+  const coverSrc =
+    sanitizeStoryImageUrl(story.heroImage || (story as any).image || "") ||
+    "/images/merch-lifestyle.png"
+
   return (
-    <MarketingPageShell showMotif={false}>
-      <StoryHero story={story} />
+    <MarketingPageShell className="bg-[#07110f] text-[#f2f5f3]">
+      <div className="mx-auto max-w-[1400px] px-5 pt-6 md:px-8">
+        <Breadcrumbs
+          items={[
+            { label: "TOTO Merch & Co.", href: "/merchandise" },
+            { label: story.title },
+          ]}
+        />
+      </div>
 
-      <article className="border-b border-white/8">
-        <section className="mx-auto grid max-w-[1400px] gap-8 px-5 pb-16 pt-16 md:grid-cols-12 md:px-8 md:pb-24 md:pt-24">
-          <div className="md:col-span-3">
-            <StoryLabel>Manifesto / 01</StoryLabel>
+      {/* ===================================================================== */}
+      {/* 1. PROJECT HERO 2 CỘT (Đồng bộ Double-Bezel với /services & /training) */}
+      {/* ===================================================================== */}
+      <section className="relative overflow-hidden border-b border-white/10 bg-[#07110f] px-5 pb-12 pt-6 md:px-8 md:pb-16 md:pt-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/4 size-[32rem] rounded-full bg-[#79b8a7]/10 blur-[120px]"
+        />
+
+        <div className="relative mx-auto max-w-[1400px]">
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <Link
+              href="/merchandise"
+              className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/60 transition-colors hover:text-[#79b8a7]"
+            >
+              <ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-1" />
+              <span>Quay lại tất cả dự án</span>
+            </Link>
+
+            <span className="font-mono text-xs font-semibold tracking-[0.18em] text-[#79b8a7]">
+              / {String(story.order || 1).padStart(2, "0")}
+            </span>
           </div>
-          <p
-            data-testid="story-manifesto"
-            className={`${storySerif.className} max-w-[54rem] text-pretty text-[clamp(2.35rem,4.5vw,4.5rem)] font-medium normal-case leading-[1.08] tracking-[-0.025em] text-[#f2f5f3] md:col-span-8`}
-          >
-            {story.manifesto}
-          </p>
-        </section>
 
-        <div className="mx-auto max-w-[1400px] px-5 pb-16 md:px-8 md:pb-24">
-          {(story.blocks || []).map((block, index) => (
-            <StoryBlockSection
-              key={block.id}
-              block={block}
-              story={story}
-              index={index}
-            />
-          ))}
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            {/* Left Info */}
+            <div className="lg:col-span-6">
+              <div className="mb-4 flex flex-wrap items-center gap-2.5">
+                {story.subtitle && (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#79b8a7]/30 bg-[#79b8a7]/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#79b8a7] backdrop-blur-md">
+                    {story.subtitle}
+                  </span>
+                )}
+                {allGalleryImages.length > 0 && (
+                  <a
+                    href="#thu-vien-anh"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-[11px] font-medium text-white/70 transition-colors hover:border-[#79b8a7]/45 hover:text-[#79b8a7]"
+                  >
+                    <Images className="size-3.5 text-[#79b8a7]" />
+                    <span>{allGalleryImages.length} hình ảnh</span>
+                  </a>
+                )}
+              </div>
+
+              <h1 className="font-sans text-3xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.28] sm:leading-[1.25] text-balance">
+                {story.title}
+              </h1>
+
+              {story.manifesto && (
+                <p className="mt-6 max-w-xl font-sans text-base sm:text-lg leading-relaxed text-white/75 text-pretty">
+                  {story.manifesto}
+                </p>
+              )}
+
+              <ProjectInquiryButtons
+                projectTitle={story.title}
+                className="mt-8"
+              />
+            </div>
+
+            {/* Right Double-Bezel Cover */}
+            <div className="lg:col-span-6">
+              <div className="group relative rounded-[2rem] border border-white/10 bg-white/[0.02] p-1.5 shadow-[0_25px_60px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-all duration-500 hover:border-[#79b8a7]/40">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[calc(2rem-0.375rem)] border border-white/5 bg-black/60">
+                  <Image
+                    src={coverSrc}
+                    alt={`Hình ảnh cover dự án ${story.title}`}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07110f]/50 via-transparent to-transparent" />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </article>
+      </section>
 
-      <StoryNavigation story={story} nextStory={nextStory} />
+      {/* ===================================================================== */}
+      {/* 2. THÔNG TIN & CÂU CHUYỆN DỰ ÁN (Dynamic Blocks)                      */}
+      {/* ===================================================================== */}
+      {normalizedBlocks.length > 0 && (
+        <article className="px-5 py-12 md:px-8 md:py-16">
+          <div className="mx-auto max-w-[1400px] space-y-12 md:space-y-16">
+            {normalizedBlocks.map((block, index) => (
+              <ProjectBlockSection
+                key={String(block.id ?? index)}
+                block={block}
+                story={story}
+                index={index}
+              />
+            ))}
+          </div>
+        </article>
+      )}
+
+      {/* ===================================================================== */}
+      {/* 3. GALLERY HÌNH ẢNH DỰ ÁN + LIGHTBOX                                  */}
+      {/* ===================================================================== */}
+      <ProjectGalleryLightbox
+        images={allGalleryImages}
+        projectTitle={story.title}
+      />
+
+      {/* ===================================================================== */}
+      {/* 4. DỰ ÁN TIẾP THEO & QUAY LẠI DANH SÁCH                               */}
+      {/* ===================================================================== */}
+      <section className="border-t border-white/10 bg-gradient-to-b from-[#07110f] via-[#091a16]/40 to-[#07110f] px-5 py-14 md:px-8 md:py-20">
+        <div className="mx-auto max-w-[1400px]">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            {nextStory && nextStory.slug !== story.slug ? (
+              <div className="lg:col-span-8">
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#79b8a7]">
+                  Dự án tiếp theo
+                </p>
+                <Link
+                  href={`/merchandise/${nextStory.slug}`}
+                  className="group flex flex-col gap-5 rounded-[2rem] border border-white/10 bg-white/[0.02] p-4 sm:flex-row sm:items-center sm:p-5 transition-all duration-400 hover:border-[#79b8a7]/45 hover:bg-white/[0.04]"
+                >
+                  <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-black/50 sm:w-52">
+                    <Image
+                      src={
+                        sanitizeStoryImageUrl(nextStory.heroImage || "") ||
+                        "/images/merch-lifestyle.png"
+                      }
+                      alt={nextStory.title}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 208px"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    {nextStory.subtitle && (
+                      <span className="inline-block rounded-full border border-[#79b8a7]/30 bg-[#79b8a7]/10 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#79b8a7]">
+                        {nextStory.subtitle}
+                      </span>
+                    )}
+                    <h2 className="mt-2.5 font-sans text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.25] transition-colors group-hover:text-[#79b8a7]">
+                      {nextStory.title}
+                    </h2>
+                    {nextStory.manifesto && (
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/60 font-sans">
+                        {nextStory.manifesto}
+                      </p>
+                    )}
+                    <span className="mt-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#79b8a7]">
+                      <span>Khám phá dự án</span>
+                      <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                    </span>
+                  </div>
+                </Link>
+              </div>
+            ) : null}
+
+            <div
+              className={
+                nextStory && nextStory.slug !== story.slug
+                  ? "lg:col-span-4 lg:pl-4"
+                  : "lg:col-span-12 text-center"
+              }
+            >
+              <p className="text-sm leading-relaxed text-white/65 font-sans">
+                Xem thêm các hoạt động cộng đồng, áo thiện nguyện và bộ sưu tập
+                khác của ToTo Barbershop.
+              </p>
+              <Link
+                href="/merchandise"
+                className="group mt-5 inline-flex items-center justify-center gap-2.5 rounded-full border border-white/20 bg-white/5 px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition-all duration-300 hover:border-[#79b8a7] hover:bg-[#79b8a7]/10 hover:text-[#79b8a7]"
+              >
+                <span>XEM TẤT CẢ DỰ ÁN</span>
+                <ArrowUpRight className="size-4 stroke-[2.5] transition-transform duration-300 group-hover:rotate-45" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </MarketingPageShell>
   )
 }
 
-function StoryHero({ story }: { story: MerchandiseStory }) {
-  return (
-    <section
-      data-testid="merchandise-story-hero"
-      className="border-b border-white/10 bg-[#07110f]"
-    >
-      <div className="mx-auto grid min-h-[calc(100dvh-4rem)] max-w-[1600px] md:grid-cols-12">
-        <div className="flex min-w-0 flex-col justify-between px-5 pb-12 pt-10 md:col-span-5 md:min-h-[calc(100dvh-4rem)] md:px-8 md:pb-14 md:pt-14 lg:px-14">
-          <div className="flex items-center justify-between gap-5">
-            <Link
-              href="/merchandise"
-              className="inline-flex min-h-11 items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/58 transition-colors duration-300 hover:text-[#9bd0c1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#79b8a7] motion-reduce:transition-none"
-            >
-              <ArrowLeft className="size-3.5" aria-hidden="true" />
-              Tất cả câu chuyện
-            </Link>
-            <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#79b8a7]">
-              / {String(story.order).padStart(2, "0")}
-            </span>
-          </div>
-
-          <div className="mt-20 md:my-auto md:py-16">
-            <StoryLabel>TOTO Stories</StoryLabel>
-            <h1
-              className={`${storySerif.className} mt-6 max-w-[8ch] text-balance text-[clamp(4.25rem,7vw,7.5rem)] font-semibold normal-case leading-[0.82] tracking-[-0.055em] text-[#f2f5f3]`}
-            >
-              {story.title}
-            </h1>
-            <p
-              className={`${storySerif.className} mt-7 max-w-sm text-pretty text-2xl font-medium italic leading-snug text-[#9bd0c1] md:text-3xl`}
-            >
-              {story.subtitle}
-            </p>
-          </div>
-
-          <div className="hidden items-center gap-4 text-[9px] font-semibold uppercase tracking-[0.22em] text-white/35 md:flex">
-            Barber culture
-            <span className="h-px flex-1 bg-white/12" aria-hidden="true" />
-            TOTO / 2026
-          </div>
-        </div>
-
-        <div
-          data-testid="story-hero-media"
-          className="relative aspect-[4/3] min-w-0 overflow-hidden bg-[#10231e] md:col-span-7 md:aspect-auto md:min-h-[calc(100dvh-4rem)]"
-        >
-          <Image
-            src={story.heroImage || (story as any).image || "/images/hero.png"}
-            alt={`Hình ảnh mở đầu câu chuyện ${story.title}`}
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="(max-width: 767px) 100vw, 58vw"
-            className={`object-cover ${heroPositions[story.slug] ?? "object-center"}`}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#07110f]/35 to-transparent md:hidden"
-          />
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function StoryBlockSection({
+function ProjectBlockSection({
   block,
   story,
   index,
@@ -132,20 +227,21 @@ function StoryBlockSection({
   story: MerchandiseStory
   index: number
 }) {
-  const number = String(index + 2).padStart(2, "0")
+  const number = String(index + 1).padStart(2, "0")
 
   if (block.type === "quote" && block.body) {
     return (
-      <section className="my-20 py-8 md:my-28 md:py-14">
-        <div className="grid gap-6 md:grid-cols-12">
-          <div className="md:col-span-3">
-            <StoryLabel>Point of view / {number}</StoryLabel>
-          </div>
-          <blockquote
-            data-testid="story-quote"
-            className={`${storySerif.className} max-w-[54rem] text-pretty text-[clamp(2.45rem,4.8vw,5rem)] font-medium italic normal-case leading-[1.02] tracking-[-0.035em] text-[#9bd0c1] md:col-span-8`}
-          >
-            {block.body}
+      <section className="mx-auto max-w-4xl">
+        <div className="relative overflow-hidden rounded-[2rem] border border-[#79b8a7]/25 bg-[#0d1f1c]/70 p-6 sm:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-6 left-0 w-1 rounded-r-full bg-[#79b8a7]"
+          />
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#79b8a7]">
+            Thông điệp / {number}
+          </p>
+          <blockquote className="mt-4 font-sans text-xl sm:text-2xl lg:text-3xl font-bold leading-[1.4] tracking-tight text-[#f2f5f3] text-pretty">
+            “{block.body}”
           </blockquote>
         </div>
       </section>
@@ -153,173 +249,128 @@ function StoryBlockSection({
   }
 
   if (block.type === "image" && block.image) {
-    const rawImage = block.image.includes("merch-jacket-detail.png")
-      ? block.image.replace("merch-jacket-detail.png", "merch-jacket1.png")
-      : block.image
     return (
-      <section className="my-20 md:my-28">
-        <div className="mx-auto mb-5 max-w-[1120px]">
-          <StoryLabel>Field notes / {number}</StoryLabel>
+      <figure className="mx-auto max-w-5xl">
+        <div className="rounded-[2rem] border border-white/10 bg-white/[0.02] p-1.5 shadow-[0_25px_60px_rgba(0,0,0,0.65)]">
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[calc(2rem-0.375rem)] bg-black/50">
+            <Image
+              src={block.image}
+              alt={block.heading || `Hình ảnh trong dự án ${story.title}`}
+              fill
+              sizes="(max-width: 1280px) 100vw, 1024px"
+              className="object-cover"
+            />
+          </div>
         </div>
-        <div className="relative mx-auto aspect-[4/3] max-w-[1120px] overflow-hidden bg-[#10231e] md:aspect-[16/9]">
-          <Image
-            src={rawImage}
-            alt={block.heading ?? `Hình ảnh trong câu chuyện ${story.title}`}
-            fill
-            sizes="(max-width: 1439px) 100vw, 1400px"
-            className="object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] hover:scale-[1.015] motion-reduce:transform-none motion-reduce:transition-none"
-          />
-        </div>
-      </section>
+        {block.heading && (
+          <figcaption className="mt-3 text-center text-xs sm:text-sm text-white/55 font-sans">
+            {block.heading}
+          </figcaption>
+        )}
+      </figure>
     )
   }
 
-  const galleryImages = (block.images ?? []).filter((image) => image.trim().length > 0)
-
-  if (block.type === "gallery" && galleryImages.length) {
-    const [leadImage, ...supportingImages] = galleryImages
+  if (block.type === "gallery" && block.images && block.images.length > 0) {
+    const [leadImage, ...supportingImages] = block.images
     const sideImages = supportingImages.slice(0, 2)
     const trailingImages = supportingImages.slice(2)
 
     return (
-      <section className="my-20 md:my-28">
-        <div className="mx-auto mb-6 grid max-w-[1120px] gap-4 md:grid-cols-12">
-          <div className="md:col-span-3">
-            <StoryLabel>Material study / {number}</StoryLabel>
-          </div>
-          {block.heading ? (
-            <h2
-              className={`${storySerif.className} text-balance text-4xl font-semibold normal-case leading-none tracking-[-0.025em] text-[#f2f5f3] md:col-span-8 md:text-6xl`}
-            >
+      <section className="mx-auto max-w-5xl space-y-5">
+        {block.heading && (
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-sans text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.25]">
               {block.heading}
             </h2>
-          ) : null}
-        </div>
-        <div className="mx-auto max-w-[1120px] space-y-4 md:space-y-5">
-          <div className="grid gap-4 md:grid-cols-12 md:gap-5">
-            <div className={`relative overflow-hidden bg-[#10231e] ${sideImages.length ? "aspect-[4/5] md:col-span-7" : "aspect-[4/3] md:col-span-9"}`}>
-              <Image
-                src={leadImage}
-                alt={`Ảnh chính của ${story.title}`}
-                fill
-                sizes="(max-width: 767px) 100vw, 66vw"
-                className="object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] hover:scale-[1.015] motion-reduce:transform-none motion-reduce:transition-none"
-              />
-            </div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#79b8a7]">
+              Bộ ảnh / {number}
+            </span>
+          </div>
+        )}
 
-            {sideImages.length > 0 && (
-              <div className={`grid gap-4 md:col-span-5 md:gap-5 ${sideImages.length === 1 ? "md:grid-rows-1" : "md:grid-rows-2"}`}>
-                {sideImages.map((image, imageIndex) => (
-                  <div key={image} className="relative aspect-[4/3] overflow-hidden bg-[#10231e] md:h-full md:aspect-auto">
-                    <Image
-                      src={image}
-                      alt={`Chi tiết ${imageIndex + 2} của ${story.title}`}
-                      fill
-                      sizes="(max-width: 767px) 100vw, 42vw"
-                      className="object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] hover:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
+        <div className="grid gap-4 md:grid-cols-12">
+          <div
+            className={
+              sideImages.length > 0
+                ? "relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border border-white/10 bg-black/50 md:col-span-7 md:aspect-auto md:min-h-[360px]"
+                : "relative aspect-[16/10] overflow-hidden rounded-[1.5rem] border border-white/10 bg-black/50 md:col-span-12"
+            }
+          >
+            <Image
+              src={leadImage}
+              alt={block.heading || `Ảnh chính dự án ${story.title}`}
+              fill
+              sizes="(max-width: 768px) 100vw, 60vw"
+              className="object-cover"
+            />
           </div>
 
-          {trailingImages.length > 0 && (
-            <div className="grid gap-4 md:grid-cols-12 md:gap-5">
-              {trailingImages.map((image, imageIndex) => (
-                <div key={image} className={`relative aspect-[4/3] overflow-hidden bg-[#10231e] ${imageIndex % 2 === 0 ? "md:col-span-5" : "md:col-span-7"}`}>
+          {sideImages.length > 0 && (
+            <div
+              className={`grid gap-4 md:col-span-5 ${
+                sideImages.length === 1 ? "md:grid-rows-1" : "md:grid-rows-2"
+              }`}
+            >
+              {sideImages.map((img, i) => (
+                <div
+                  key={`${img}-${i}`}
+                  className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border border-white/10 bg-black/50 md:aspect-auto md:min-h-[172px]"
+                >
                   <Image
-                    src={image}
-                    alt={`Chi tiết ${imageIndex + 4} của ${story.title}`}
+                    src={img}
+                    alt={`Hình ảnh ${i + 2} của ${story.title}`}
                     fill
-                    sizes="(max-width: 767px) 100vw, 58vw"
-                    className="object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] hover:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none"
+                    sizes="(max-width: 768px) 100vw, 40vw"
+                    className="object-cover"
                   />
                 </div>
               ))}
             </div>
           )}
         </div>
+
+        {trailingImages.length > 0 && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {trailingImages.map((img, i) => (
+              <div
+                key={`${img}-trail-${i}`}
+                className="relative aspect-[16/10] overflow-hidden rounded-[1.5rem] border border-white/10 bg-black/50"
+              >
+                <Image
+                  src={img}
+                  alt={`Hình ảnh phụ ${i + 4} của ${story.title}`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     )
   }
 
   return (
-    <section className="my-16 grid gap-6 pt-2 md:my-24 md:grid-cols-12 md:gap-6">
+    <section className="mx-auto grid max-w-5xl gap-4 md:grid-cols-12 md:gap-8">
       <div className="md:col-span-3">
-        <StoryLabel>Chapter / {number}</StoryLabel>
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#79b8a7]">
+          Thông tin / {number}
+        </span>
       </div>
-      <div className="md:col-span-8">
-        {block.heading ? (
-          <h2
-            className={`${storySerif.className} max-w-3xl text-balance text-[clamp(2.75rem,4.7vw,4.9rem)] font-semibold normal-case leading-[0.98] tracking-[-0.03em] text-[#f2f5f3]`}
-          >
+      <div className="md:col-span-9">
+        {block.heading && (
+          <h2 className="font-sans text-xl sm:text-3xl font-extrabold uppercase tracking-tight text-[#f2f5f3] leading-[1.28]">
             {block.heading}
           </h2>
-        ) : null}
-        {block.body ? (
-          <p className="mt-7 max-w-[65ch] text-pretty text-base leading-8 text-white/62 md:text-lg md:leading-9">
+        )}
+        {block.body && (
+          <p className="mt-4 max-w-[68ch] whitespace-pre-line font-sans text-sm sm:text-base leading-relaxed text-white/70">
             {block.body}
           </p>
-        ) : null}
+        )}
       </div>
     </section>
-  )
-}
-
-function StoryNavigation({
-  story,
-  nextStory,
-}: {
-  story: MerchandiseStory
-  nextStory: MerchandiseStory
-}) {
-  return (
-    <section
-      aria-labelledby="story-navigation-title"
-      className="border-t border-white/8 bg-[#07110f] px-5 py-16 md:px-8 md:py-20"
-    >
-      <div className="mx-auto grid max-w-[1400px] gap-12 md:grid-cols-12 md:items-end">
-        <div className="md:col-span-7">
-          <StoryLabel>Continue reading</StoryLabel>
-          <h2
-            id="story-navigation-title"
-            className={`${storySerif.className} mt-5 max-w-3xl text-balance text-[clamp(3rem,5.8vw,6rem)] font-semibold normal-case leading-[0.88] tracking-[-0.045em]`}
-          >
-            {nextStory.title}
-          </h2>
-          <Link
-            href={`/merchandise/${nextStory.slug}`}
-            className="group mt-8 inline-flex min-h-11 items-center gap-3 border-b border-[#79b8a7] py-2 text-xs font-semibold uppercase tracking-[0.15em] transition-colors duration-300 hover:text-[#9bd0c1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9bd0c1] motion-reduce:transition-none"
-          >
-            Câu chuyện tiếp theo
-            <ArrowRight
-              className="size-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transform-none motion-reduce:transition-none"
-              aria-hidden="true"
-            />
-          </Link>
-        </div>
-
-        <div className="pt-2 md:col-span-5 md:pt-0 md:pl-8">
-          <p className="max-w-sm text-sm leading-7 text-white/58">
-            Mang tinh thần của “{story.title}” vào những món đồ được thiết kế
-            từ văn hóa của tiệm.
-          </p>
-          <Link
-            href="/shop/merchandise"
-            className="group mt-6 inline-flex min-h-11 items-center gap-3 border-b border-[#79b8a7] py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#f2f5f3] transition-colors duration-300 hover:text-[#9bd0c1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
-          >
-            Shop Merchandise
-            <ArrowUpRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function StoryLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#79b8a7]">{children}</p>
   )
 }

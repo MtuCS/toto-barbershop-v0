@@ -1,5 +1,5 @@
 "use client"
-import { MoreHorizontal, Plus, Search, Edit, Trash2, ChevronDown, ChevronUp, Eye, EyeOff, KeyRound, Copy, Check, PhoneCall, Mail, RefreshCw, UploadCloud, Images, Film, ExternalLink, ImageOff, Clock, Sparkles } from "lucide-react"
+import { MoreHorizontal, Plus, Search, Edit, Trash2, ChevronDown, ChevronUp, Eye, EyeOff, KeyRound, Copy, Check, PhoneCall, Mail, RefreshCw, UploadCloud, Images, Film, ExternalLink, ImageOff, Clock, Sparkles, Dices, Loader2 } from "lucide-react"
 import { useDataStore } from "@/store/data-store"
 import { useAuthStore } from "@/store/auth-store"
 import { formatCurrency } from "@/lib/format"
@@ -31,7 +31,7 @@ const labels: Record<string, string> = {
   categories: "Danh mục",
   services: "Dịch vụ",
   training: "Đào tạo",
-  "merchandise-stories": "Câu chuyện sản phẩm",
+  "merchandise-stories": "Dự án & Merchandise",
   lookbook: "Lookbook",
   orders: "Đơn hàng",
   customers: "Khách hàng",
@@ -68,12 +68,12 @@ const fieldLabels: Record<string, string> = {
   level: "Cấp độ",
   summary: "Tóm tắt",
   caption: "Chú thích",
-  subtitle: "Phụ đề",
-  heroImage: "Ảnh bìa",
-  manifesto: "Tuyên ngôn",
+  subtitle: "Phân loại / Nhãn dự án",
+  heroImage: "Ảnh cover dự án",
+  manifesto: "Mô tả ngắn",
   process: "Quy trình dịch vụ",
-  blocks: "Nội dung (các khối)",
-  gallery: "Thư viện ảnh",
+  blocks: "Nội dung chi tiết (các khối)",
+  gallery: "Gallery hình ảnh dự án",
   published: "Trạng thái hiển thị",
   order: "Thứ tự",
   url: "Đường dẫn file (URL)",
@@ -1264,6 +1264,8 @@ function SettingsForm() {
   )
   const [openVisualPicker, setOpenVisualPicker] = useState(false)
   const [visualPickCallback, setVisualPickCallback] = useState<((url: string) => void) | null>(null)
+  const [togglingLuckyWheel, setTogglingLuckyWheel] = useState(false)
+  const showLuckyWheel = Boolean(d.settings?.features?.showLuckyWheel)
   
   useEffect(() => {
     if (d.settings && Object.keys(d.settings).length > 0) {
@@ -1286,10 +1288,28 @@ function SettingsForm() {
     const payload = {
       ...form,
       visuals: d.settings?.visuals ?? form.visuals,
+      features: d.settings?.features ?? form.features,
       social: form.social || form.socials || {},
       socials: form.social || form.socials || {}
     }
     d.updateSettings(payload)
+  }
+
+  const handleToggleLuckyWheel = async () => {
+    setTogglingLuckyWheel(true)
+    try {
+      const latestSettings = useDataStore.getState().settings || {}
+      const nextValue = !Boolean(latestSettings.features?.showLuckyWheel)
+      await d.updateSettings({
+        ...latestSettings,
+        features: {
+          ...(latestSettings.features || {}),
+          showLuckyWheel: nextValue,
+        },
+      })
+    } finally {
+      setTogglingLuckyWheel(false)
+    }
   }
 
   return (
@@ -1344,9 +1364,47 @@ function SettingsForm() {
         <Button onClick={handleSave} className="sm:col-span-2 mt-4">Lưu thay đổi</Button>
       </div>
 
+      {/* Bật / tắt tính năng hiển thị trên Website */}
+      <section className="mt-6 max-w-3xl rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <Dices className="size-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="font-bold text-base text-neutral-950">Vòng quay may mắn (Header Website)</h2>
+                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${showLuckyWheel ? "bg-emerald-100 text-emerald-700" : "bg-neutral-100 text-neutral-500"}`}>
+                  {showLuckyWheel ? "Đang bật" : "Đang ẩn"}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-neutral-500">
+                Bật hoặc tắt icon Vòng quay may mắn trên thanh điều hướng Website (áp dụng ngay lập tức).
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showLuckyWheel}
+            aria-label="Bật tắt vòng quay may mắn trên website"
+            disabled={togglingLuckyWheel}
+            onClick={() => void handleToggleLuckyWheel()}
+            className={`inline-flex h-7 w-13 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-60 ${showLuckyWheel ? "bg-primary" : "bg-neutral-300"}`}
+          >
+            {togglingLuckyWheel ? (
+              <Loader2 className="mx-auto size-4 animate-spin text-white" />
+            ) : (
+              <span className={`size-5 rounded-full bg-white shadow-sm transition-transform ${showLuckyWheel ? "translate-x-7" : "translate-x-1"}`} />
+            )}
+          </button>
+        </div>
+      </section>
+
       <WebsiteVisualsManager
         scope="all"
-        className="max-w-6xl"
+        className="mt-6 max-w-6xl"
         onPickFromMediaLibrary={(onSelect) => {
           setVisualPickCallback(() => onSelect)
           setOpenVisualPicker(true)
@@ -1500,7 +1558,7 @@ function ChangeAdminPasswordCard() {
 const EXCLUDED_KEYS = ["id", "createdAt", "updatedAt", "slug", "images", "variants", "tags", "relatedProductIds", "timeline", "items", "modules", "roadmap", "benefits", "audience", "productCount", "totalOrders", "totalSpent", "orders", "addresses", "resetTokens"]
 // Những field dùng UI dynamic list thay vì textarea JSON
 const JSON_LIST_KEYS = ["process", "gallery"]
-const HIDDEN_STORY_KEYS = ["gallery"]
+const HIDDEN_STORY_KEYS: string[] = []
 
 const STORY_BLOCK_TYPES: { value: StoryBlockType; label: string; hint: string }[] = [
   { value: "text", label: "Văn bản", hint: "Một đoạn nội dung có tiêu đề tùy chọn." },
@@ -1722,6 +1780,143 @@ function StoryBlocksEditor({
       )}
 
       <Button type="button" variant="outline" onClick={addBlock} className="w-full gap-1.5 border-dashed"><Plus className="size-4" /> Thêm khối nội dung</Button>
+    </div>
+  )
+}
+
+function StoryGalleryEditor({
+  value,
+  onChange,
+  onPickFromMedia,
+}: {
+  value: unknown
+  onChange: (images: string[]) => void
+  onPickFromMedia: () => void
+}) {
+  const [urlInput, setUrlInput] = useState("")
+  const [uploading, setUploading] = useState(false)
+  const d = useDataStore()
+
+  const images = useMemo(() => {
+    if (Array.isArray(value)) {
+      return value.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+    }
+    return []
+  }, [value])
+
+  const addUrl = () => {
+    const trimmed = urlInput.trim()
+    if (!trimmed) return
+    if (!images.includes(trimmed)) {
+      onChange([...images, trimmed])
+    }
+    setUrlInput("")
+  }
+
+  const handleUploadFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return
+    setUploading(true)
+    const token = useAuthStore.getState().session?.token
+    const added: string[] = []
+    for (const file of Array.from(files)) {
+      try {
+        const fd = new FormData()
+        fd.append("image", file)
+        const res = await fetch("/api/upload/image", {
+          method: "POST",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          body: fd,
+        })
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.url) {
+            added.push(data.url)
+            d.addMedia({
+              url: data.url,
+              name: file.name,
+              size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+              type: "image",
+            })
+          }
+        }
+      } catch {
+        toast.error(`Tải ảnh ${file.name} thất bại`)
+      }
+    }
+    if (added.length > 0) {
+      onChange([...images, ...added])
+      toast.success(`Đã thêm ${added.length} ảnh vào gallery dự án!`)
+    }
+    setUploading(false)
+  }
+
+  return (
+    <div className="space-y-3 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-neutral-500">
+          Các hình ảnh sẽ hiển thị trong mục <strong>Gallery dự án</strong> (hỗ trợ bấm phóng to Lightbox).
+        </p>
+        <span className="shrink-0 rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-neutral-600 ring-1 ring-neutral-200">
+          {images.length} ảnh
+        </span>
+      </div>
+
+      {images.length > 0 && (
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+          {images.map((img, idx) => (
+            <div key={`${img}-${idx}`} className="group relative aspect-[4/3] overflow-hidden rounded-md border border-neutral-200 bg-neutral-100">
+              <MediaThumbnail src={img} alt={`Ảnh gallery ${idx + 1}`} />
+              <button
+                type="button"
+                onClick={() => onChange(images.filter((_, i) => i !== idx))}
+                className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-red-600/90 text-xs font-bold text-white opacity-90 hover:bg-red-700"
+                title="Xóa ảnh khỏi gallery"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-100">
+          {uploading ? <Loader2 className="size-3.5 animate-spin" /> : <UploadCloud className="size-3.5" />}
+          <span>{uploading ? "Đang tải..." : "Tải nhiều ảnh lên"}</span>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            disabled={uploading}
+            className="hidden"
+            onChange={(e) => {
+              void handleUploadFiles(e.target.files)
+              e.target.value = ""
+            }}
+          />
+        </label>
+        <Button type="button" variant="outline" size="sm" onClick={onPickFromMedia} className="h-9 gap-1.5 text-xs bg-white">
+          <Images className="size-3.5" /> Chọn từ Thư viện
+        </Button>
+      </div>
+
+      <div className="flex gap-2">
+        <Input
+          value={urlInput}
+          onChange={(e) => setUrlInput(e.target.value)}
+          placeholder="Hoặc dán URL ảnh rồi bấm Thêm..."
+          className="h-9 bg-white text-xs"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault()
+              addUrl()
+            }
+          }}
+        />
+        <Button type="button" variant="outline" size="sm" onClick={addUrl} className="h-9 shrink-0 text-xs">
+          Thêm URL
+        </Button>
+      </div>
     </div>
   )
 }
@@ -3919,6 +4114,18 @@ export function CrudPage({ section }: { section: string }) {
         />
       )}
 
+      {section === "merchandise-stories" && (
+        <WebsiteVisualsManager
+          scope="merchandise"
+          className="mt-6"
+          onPickFromMediaLibrary={(onSelect) => {
+            setVisualPickCallback(() => onSelect)
+            setGenericMediaField(null)
+            setOpenGenericMediaPicker(true)
+          }}
+        />
+      )}
+
       {/* Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className={section === "products" ? "sm:max-w-4xl lg:max-w-5xl max-h-[90vh] overflow-y-auto overflow-x-hidden p-6" : section === "merchandise-stories" ? "sm:max-w-3xl max-h-[90vh] overflow-y-auto overflow-x-hidden p-6" : section === "services" ? "sm:max-w-4xl max-h-[92vh] overflow-y-auto overflow-x-hidden p-6" : "sm:max-w-[500px] max-h-[90vh] overflow-y-auto overflow-x-hidden p-6"}>
@@ -3971,9 +4178,9 @@ export function CrudPage({ section }: { section: string }) {
             <div className="grid gap-4 py-4">
               {section === "merchandise-stories" && (
                 <div className="border-l-2 border-primary/60 bg-primary/5 px-4 py-3 text-sm text-neutral-600">
-                  <p className="font-semibold text-neutral-800">Cấu trúc câu chuyện</p>
+                  <p className="font-semibold text-neutral-800">Cấu trúc dự án (TOTO Beyond The Barber)</p>
                   <p className="mt-1 leading-6">
-                    Dùng <strong>Ảnh bìa</strong> cho hình mở đầu. Dùng <strong>Nội dung các khối</strong> để thêm văn bản, ảnh đơn, trích dẫn hoặc bộ ảnh hiển thị trên website.
+                    Nhập <strong>Phân loại</strong> (VD: Thiện nguyện, Chạy bộ, Bóng đá, BST Lễ hội, Hợp tác thương hiệu), <strong>Ảnh cover</strong>, <strong>Mô tả ngắn</strong>, <strong>Các khối nội dung</strong> và <strong>Gallery hình ảnh</strong> để hiển thị trang chi tiết dự án trên website.
                   </p>
                 </div>
               )}
@@ -4147,6 +4354,24 @@ export function CrudPage({ section }: { section: string }) {
                         onChange={(blocks) => handleChange("blocks", blocks)}
                         onPickImage={(blockIndex, imageIndex) => {
                           setGenericMediaField(imageIndex === undefined ? `blocks.${blockIndex}.image` : `blocks.${blockIndex}.images.${imageIndex}`)
+                          setOpenGenericMediaPicker(true)
+                        }}
+                      />
+                    ) : key === "gallery" && section === "merchandise-stories" ? (
+                      <StoryGalleryEditor
+                        value={formData.gallery}
+                        onChange={(gallery) => handleChange("gallery", gallery)}
+                        onPickFromMedia={() => {
+                          setVisualPickCallback(() => (url: string) => {
+                            setFormData((prev) => {
+                              const current = Array.isArray(prev.gallery)
+                                ? prev.gallery.filter((x: unknown): x is string => typeof x === "string" && x.trim().length > 0)
+                                : []
+                              if (current.includes(url)) return prev
+                              return { ...prev, gallery: [...current, url] }
+                            })
+                          })
+                          setGenericMediaField(null)
                           setOpenGenericMediaPicker(true)
                         }}
                       />

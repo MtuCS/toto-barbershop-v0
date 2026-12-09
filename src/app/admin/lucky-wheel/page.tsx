@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { Plus, Save, Settings, Trash2, Trophy, Info, CheckCircle2, AlertCircle } from "lucide-react"
+import { Plus, Save, Settings, Trash2, Trophy, Info, CheckCircle2, AlertCircle, Loader2 } from "lucide-react"
 import Image from "next/image"
 import { toast } from "sonner"
+import { useDataStore } from "@/store/data-store"
 
 interface WheelPrize {
   id: string
@@ -27,19 +28,37 @@ const DEFAULT_PRIZES: WheelPrize[] = [
 const STORAGE_KEY = "toto_admin_lucky_wheel_config"
 
 export default function AdminLuckyWheelPage() {
-  const [enabled, setEnabled] = useState(true)
+  const settings = useDataStore((s) => s.settings)
+  const fetchSettings = useDataStore((s) => s.fetchSettings)
+  const updateSettings = useDataStore((s) => s.updateSettings)
+
+  const [enabled, setEnabled] = useState(false)
+  const [savingToggle, setSavingToggle] = useState(false)
   const [condition, setCondition] = useState("min_order")
   const [minOrderValue, setMinOrderValue] = useState(300000)
   const [prizes, setPrizes] = useState<WheelPrize[]>(DEFAULT_PRIZES)
   const [isSaved, setIsSaved] = useState(false)
 
-  // Load from localStorage on mount
+  // Fetch backend settings on mount if empty
+  useEffect(() => {
+    if (!settings || Object.keys(settings).length === 0) {
+      void fetchSettings()
+    }
+  }, [settings, fetchSettings])
+
+  // Sync enabled state from backend settings.features.showLuckyWheel
+  useEffect(() => {
+    if (typeof settings?.features?.showLuckyWheel === "boolean") {
+      setEnabled(settings.features.showLuckyWheel)
+    }
+  }, [settings?.features?.showLuckyWheel])
+
+  // Load local prize config from localStorage on mount
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
       if (saved) {
         const parsed = JSON.parse(saved)
-        if (typeof parsed.enabled === "boolean") setEnabled(parsed.enabled)
         if (parsed.condition) setCondition(parsed.condition)
         if (parsed.minOrderValue) setMinOrderValue(parsed.minOrderValue)
         if (Array.isArray(parsed.prizes) && parsed.prizes.length > 0) setPrizes(parsed.prizes)
@@ -52,7 +71,36 @@ export default function AdminLuckyWheelPage() {
   const totalProb = prizes.reduce((sum, p) => sum + (Number(p.prob) || 0), 0)
   const isProbValid = totalProb === 100
 
-  const handleSave = () => {
+  const syncLuckyWheelFeature = async (nextEnabled: boolean) => {
+    setSavingToggle(true)
+    try {
+      const latestSettings = useDataStore.getState().settings || {}
+      const ok = await updateSettings({
+        ...latestSettings,
+        features: {
+          ...(latestSettings.features || {}),
+          showLuckyWheel: nextEnabled,
+        },
+      })
+      if (ok) {
+        setEnabled(nextEnabled)
+      }
+      return ok
+    } finally {
+      setSavingToggle(false)
+    }
+  }
+
+  const handleToggleEnabled = async () => {
+    const nextEnabled = !enabled
+    setEnabled(nextEnabled)
+    const ok = await syncLuckyWheelFeature(nextEnabled)
+    if (!ok) {
+      setEnabled(!nextEnabled)
+    }
+  }
+
+  const handleSave = async () => {
     try {
       const config = {
         enabled,
@@ -62,8 +110,8 @@ export default function AdminLuckyWheelPage() {
         updatedAt: new Date().toISOString(),
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(config))
+      await syncLuckyWheelFeature(enabled)
       setIsSaved(true)
-      toast.success("Đã lưu cấu hình vòng quay may mắn thành công!")
       setTimeout(() => setIsSaved(false), 3000)
     } catch {
       toast.error("Không thể lưu cấu hình. Vui lòng thử lại.")
@@ -127,19 +175,32 @@ export default function AdminLuckyWheelPage() {
           </h2>
           
           <div className="space-y-4">
-            <label className="flex items-center justify-between cursor-pointer py-1">
+            <div className="flex items-center justify-between gap-3 py-1">
               <div>
-                <span className="font-medium text-sm text-neutral-800 block">Kích hoạt vòng quay</span>
-                <span className="text-xs text-neutral-500">Hiển thị tính năng này cho khách hàng</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-sm text-neutral-800">Hiển thị Vòng quay trên Website</span>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${enabled ? "bg-emerald-100 text-emerald-700" : "bg-neutral-100 text-neutral-500"}`}>
+                    {enabled ? "Đang bật" : "Đang ẩn"}
+                  </span>
+                </div>
+                <span className="text-xs text-neutral-500">Bật/tắt nút Vòng quay may mắn trên thanh Header (Desktop &amp; Mobile)</span>
               </div>
               <button
                 type="button"
-                onClick={() => setEnabled(!enabled)}
-                className={`w-11 h-6 rounded-full transition-colors relative inline-flex items-center ${enabled ? 'bg-primary' : 'bg-neutral-300'}`}
+                role="switch"
+                aria-checked={enabled}
+                aria-label="Bật tắt vòng quay may mắn trên website"
+                disabled={savingToggle}
+                onClick={() => void handleToggleEnabled()}
+                className={`w-12 h-6 shrink-0 rounded-full transition-colors relative inline-flex items-center cursor-pointer disabled:opacity-60 ${enabled ? "bg-primary" : "bg-neutral-300"}`}
               >
-                <span className={`w-4 h-4 bg-white rounded-full transition-transform transform shadow-sm ${enabled ? 'translate-x-6' : 'translate-x-1'}`} />
+                {savingToggle ? (
+                  <Loader2 className="size-3.5 text-white animate-spin mx-auto" />
+                ) : (
+                  <span className={`w-4 h-4 bg-white rounded-full transition-transform transform shadow-sm ${enabled ? "translate-x-7" : "translate-x-1"}`} />
+                )}
               </button>
-            </label>
+            </div>
 
             <div className="space-y-2 pt-2 border-t border-neutral-100">
               <label className="text-sm font-medium text-neutral-800">Điều kiện nhận 1 lượt quay</label>

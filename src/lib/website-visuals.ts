@@ -1,6 +1,6 @@
 import type { SettingsData, WebsiteVisuals } from "@/types"
 
-export type VisualScope = "all" | "home" | "services" | "training"
+export type VisualScope = "all" | "home" | "services" | "training" | "merchandise"
 
 export type VisualSlotKey = keyof WebsiteVisuals
 
@@ -23,6 +23,7 @@ export const DEFAULT_WEBSITE_VISUALS: Required<WebsiteVisuals> = {
   trainingHeroImage: "/images/service-banner.jpg",
   trainingCareerImage: "/images/ourshop-5.jpg",
   trainingInstructorImage: "/images/instructor.png",
+  merchandiseHeroImage: "/images/merch-lifestyle.png",
 }
 
 export const WEBSITE_VISUAL_SLOTS: VisualSlotConfig[] = [
@@ -97,6 +98,14 @@ export const WEBSITE_VISUAL_SLOTS: VisualSlotConfig[] = [
     description: "Ảnh vuông cạnh form Đăng Ký Tư Vấn học nghề.",
     defaultUrl: DEFAULT_WEBSITE_VISUALS.trainingInstructorImage,
     aspectHint: "Tỷ lệ vuông 1:1",
+  },
+  {
+    key: "merchandiseHeroImage",
+    scope: "merchandise",
+    label: "Ảnh Showcase Đầu Trang TOTO Merch & Co. (/merchandise)",
+    description: "Ảnh lớn trong khung đầu trang TOTO Beyond The Barber & Merchandise.",
+    defaultUrl: DEFAULT_WEBSITE_VISUALS.merchandiseHeroImage,
+    aspectHint: "Tỷ lệ ngang 16:10",
   },
 ]
 

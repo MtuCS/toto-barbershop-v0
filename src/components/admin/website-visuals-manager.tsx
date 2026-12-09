@@ -38,9 +38,9 @@ const SCOPE_META: Record<
   { title: string; subtitle: string }
 > = {
   all: {
-    title: "Hình ảnh Website (/ , /services , /training)",
+    title: "Hình ảnh Website (/ , /services , /training , /merchandise)",
     subtitle:
-      "Thay đổi hình nền, ảnh showcase đầu trang, ảnh thẻ dịch vụ và ảnh trang đào tạo trực tiếp từ Backend.",
+      "Thay đổi hình nền, ảnh showcase đầu trang, ảnh thẻ dịch vụ, trang đào tạo và trang dự án trực tiếp từ Backend.",
   },
   home: {
     title: "Hình ảnh Trang Chủ (/)",
@@ -56,6 +56,11 @@ const SCOPE_META: Record<
     subtitle:
       "Cập nhật ảnh showcase đầu trang Đào tạo, ảnh triển vọng nghề nghiệp và ảnh khối đăng ký tư vấn.",
   },
+  merchandise: {
+    title: "Hình ảnh Trang TOTO Merch & Co. (/merchandise)",
+    subtitle:
+      "Cập nhật ảnh showcase đầu trang TOTO Beyond The Barber & Merchandise.",
+  },
 }
 
 const FILTER_TABS: { value: VisualScope; label: string }[] = [
@@ -63,6 +68,7 @@ const FILTER_TABS: { value: VisualScope; label: string }[] = [
   { value: "home", label: "Trang chủ" },
   { value: "services", label: "Trang Dịch vụ" },
   { value: "training", label: "Trang Đào tạo" },
+  { value: "merchandise", label: "Merch & Dự án" },
 ]
 
 function VisualPreview({

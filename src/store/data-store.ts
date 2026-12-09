@@ -764,9 +764,10 @@ export const useDataStore = create<DataState>()(
         const res = await fetch(url, { method: isUpdate ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(story) });
         if (res.ok) {
           get().fetchStories();
-          toast.success("Đã lưu câu chuyện thành công!");
+          void revalidateStorefrontPages(['/merchandise']);
+          toast.success("Đã lưu dự án thành công!");
         } else {
-          toast.error("Lỗi khi lưu câu chuyện");
+          toast.error("Lỗi khi lưu dự án");
         }
       },
       deleteStory: async (id) => {
@@ -774,9 +775,10 @@ export const useDataStore = create<DataState>()(
         const res = await fetch(`${getApiBaseUrl()}/stories/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
         if (res.ok) {
           get().fetchStories();
-          toast.success("Đã xóa câu chuyện thành công!");
+          void revalidateStorefrontPages(['/merchandise']);
+          toast.success("Đã xóa dự án thành công!");
         } else {
-          toast.error("Lỗi khi xóa câu chuyện");
+          toast.error("Lỗi khi xóa dự án");
         }
       },
 
@@ -965,7 +967,7 @@ export const useDataStore = create<DataState>()(
           });
           if (res.ok) {
             set({ settings: normalizeLegacySettings(await res.json()) });
-            void revalidateStorefrontPages(['/', '/services', '/training']);
+            void revalidateStorefrontPages(['/', '/services', '/training', '/merchandise']);
             toast.success("Đã lưu Cài đặt!");
             return true;
           } else {

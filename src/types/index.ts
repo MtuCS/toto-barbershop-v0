@@ -370,6 +370,11 @@ export interface SettingsData {
   }
   seo: SeoFields
   visuals?: WebsiteVisuals
+  features?: SiteFeatures
+}
+
+export interface SiteFeatures {
+  showLuckyWheel?: boolean
 }
 
 export interface WebsiteVisuals {
@@ -382,6 +387,7 @@ export interface WebsiteVisuals {
   trainingHeroImage?: string
   trainingCareerImage?: string
   trainingInstructorImage?: string
+  merchandiseHeroImage?: string
 }
 
 // ---------------------------------------------------------------------------

@@ -27,7 +27,14 @@ export async function POST(request: Request) {
     const revalidated: string[] = []
     for (const path of requestedPaths) {
       if (typeof path === "string" && ALLOWED_PATHS.has(path)) {
-        revalidatePath(path)
+        if (path === "/") {
+          revalidatePath("/", "layout")
+        } else {
+          revalidatePath(path)
+          if (path === "/merchandise") {
+            revalidatePath("/merchandise/[slug]", "page")
+          }
+        }
         revalidated.push(path)
       }
     }
